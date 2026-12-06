@@ -1,0 +1,439 @@
+import os
+import sqlite3
+import uuid
+from flask import Flask, render_template, request, jsonify, session
+from werkzeug.security import generate_password_hash, check_password_hash
+
+app = Flask(__name__)
+app.secret_key = 'cecytem3810'
+
+BASE_DIR = os.path.dirname(os.path.abspath(__file__))
+DB_PATH = os.path.join(BASE_DIR, 'activate.db')
+UPLOAD_FOLDER = os.path.join(BASE_DIR, 'static', 'uploads')
+os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+
+AVATAR_DEFAULT = 'https://cdn-icons-png.flaticon.com/512/149/149071.png'
+
+
+def get_db():
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    return conn
+
+
+def agregar_columna_si_no_existe(cursor, tabla, columna, definicion):
+    cols = [c[1] for c in cursor.execute(f'PRAGMA table_info({tabla})').fetchall()]
+    if columna not in cols:
+        cursor.execute(f'ALTER TABLE {tabla} ADD COLUMN {columna} {definicion}')
+
+
+def init_db():
+    conn = get_db()
+    cursor = conn.cursor()
+
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS usuarios (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            nombre TEXT NOT NULL,
+            email TEXT NOT NULL UNIQUE,
+            password_hash TEXT NOT NULL,
+            foto_perfil TEXT DEFAULT '',
+            creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    ''')
+    agregar_columna_si_no_existe(cursor, 'usuarios', 'foto_perfil', "TEXT DEFAULT ''")
+
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS deportivos (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            nombre TEXT NOT NULL,
+            direccion TEXT NOT NULL,
+            servicios TEXT NOT NULL,
+            descripcion TEXT NOT NULL,
+            foto_url TEXT,
+            usuario_id INTEGER,
+            creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+        )
+    ''')
+    agregar_columna_si_no_existe(cursor, 'deportivos', 'usuario_id', 'INTEGER')
+
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS fotos_deportivo (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            deportivo_id INTEGER NOT NULL,
+            foto_url TEXT NOT NULL,
+            FOREIGN KEY (deportivo_id) REFERENCES deportivos (id) ON DELETE CASCADE
+        )
+    ''')
+
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS opiniones (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            deportivo_id INTEGER NOT NULL,
+            usuario_id INTEGER,
+            autor TEXT NOT NULL,
+            calificacion INTEGER NOT NULL CHECK (calificacion BETWEEN 1 AND 5),
+            comentario TEXT NOT NULL,
+            creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (deportivo_id) REFERENCES deportivos (id) ON DELETE CASCADE
+        )
+    ''')
+    agregar_columna_si_no_existe(cursor, 'opiniones', 'usuario_id', 'INTEGER')
+
+    count = cursor.execute('SELECT COUNT(*) FROM deportivos').fetchone()[0]
+    if count == 0:
+        foto_inicial = 'https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQ5dRyD9oayMhMRbXyl0xw3lxR7UgoQp9rBYoph8fVYd2ujKcC_6QjdpaEi&s=10'
+        cursor.execute('''
+            INSERT INTO deportivos (nombre, direccion, servicios, descripcion, foto_url)
+            VALUES (?, ?, ?, ?, ?)
+        ''', (
+            'Unidad deportiva Tepalcate',
+            'Av Arenal s/n Nueva Tepalcate 56334',
+            'Alberca Semiolimpica, canchas de fronton, futbol, voleibol y basquetbol, gimnasio de box, artes marciales, gimnasia y parque infantil',
+            'Es un espacio público para la sana convivencia y la actividad física.',
+            foto_inicial
+        ))
+        dep_id = cursor.lastrowid
+
+        cursor.execute('INSERT INTO fotos_deportivo (deportivo_id, foto_url) VALUES (?, ?)', (dep_id, foto_inicial))
+        cursor.execute('''
+            INSERT INTO opiniones (deportivo_id, autor, calificacion, comentario)
+            VALUES (?, ?, ?, ?)
+        ''', (dep_id, 'Carlos M.', 5, 'Muy buenas canchas y ambiente sano para entrenar en las tardes.'))
+
+    conn.commit()
+    conn.close()
+
+
+def guardar_imagen(archivo):
+    if not archivo or not archivo.filename:
+        return None
+    ext = os.path.splitext(archivo.filename)[1].lower()
+    if ext not in {'.png', '.jpg', '.jpeg', '.webp', '.gif'}:
+        return None
+    nombre_archivo = f"{uuid.uuid4().hex}{ext}"
+    ruta_guardado = os.path.join(UPLOAD_FOLDER, nombre_archivo)
+    archivo.save(ruta_guardado)
+    return f"/static/uploads/{nombre_archivo}"
+
+
+# ================= RUTAS DE PÁGINAS =================
+@app.route('/')
+@app.route('/index.html')
+def index():
+    return render_template('index.html')
+
+
+@app.route('/deportivos.html')
+def deportivos_page():
+    return render_template('deportivos.html')
+
+
+@app.route('/formulario.html')
+def registro_page():
+    return render_template('formulario.html')
+
+
+@app.route('/deportes.html')
+def deportes_page():
+    return render_template('deportes.html')
+
+
+@app.route('/beneficios')
+def beneficios():
+    return render_template('beneficios.html')
+
+
+
+# ================= API DE USUARIOS Y PERFIL =================
+@app.route('/api/register', methods=['POST'])
+def api_register():
+    if request.content_type and 'multipart/form-data' in request.content_type:
+        nombre = request.form.get('nombre', '').strip()
+        email = request.form.get('email', '').strip().lower()
+        password = request.form.get('password', '')
+        foto_url = guardar_imagen(request.files.get('foto_perfil')) or AVATAR_DEFAULT
+    else:
+        data = request.get_json(silent=True) or {}
+        nombre = str(data.get('nombre', '')).strip()
+        email = str(data.get('email', '')).strip().lower()
+        password = str(data.get('password', ''))
+        foto_url = AVATAR_DEFAULT
+
+    if not nombre or not email or len(password) < 6:
+        return jsonify({'error': 'Completa todos los campos (contraseña de al menos 6 caracteres).'}), 400
+
+    conn = get_db()
+    existe = conn.execute('SELECT id FROM usuarios WHERE email = ?', (email,)).fetchone()
+    if existe:
+        conn.close()
+        return jsonify({'error': 'Ese correo ya está registrado.'}), 409
+
+    password_hash = generate_password_hash(password)
+    cursor = conn.cursor()
+    cursor.execute('''
+        INSERT INTO usuarios (nombre, email, password_hash, foto_perfil)
+        VALUES (?, ?, ?, ?)
+    ''', (nombre, email, password_hash, foto_url))
+    nuevo_id = cursor.lastrowid
+    conn.commit()
+    conn.close()
+
+    session['usuario_id'] = nuevo_id
+    session['usuario_nombre'] = nombre
+    session['usuario_email'] = email
+    session['usuario_foto'] = foto_url
+
+    return jsonify({'mensaje': f'¡Cuenta creada! Bienvenido/a, {nombre}.'}), 201
+
+
+@app.route('/api/login', methods=['POST'])
+def api_login():
+    data = request.get_json(silent=True) or {}
+    email = str(data.get('email', '')).strip().lower()
+    password = str(data.get('password', ''))
+
+    conn = get_db()
+    user = conn.execute('SELECT * FROM usuarios WHERE email = ?', (email,)).fetchone()
+    conn.close()
+
+    if not user or not check_password_hash(user['password_hash'], password):
+        return jsonify({'error': 'Correo o contraseña incorrectos.'}), 401
+
+    foto = user['foto_perfil'] if user['foto_perfil'] else AVATAR_DEFAULT
+    session['usuario_id'] = user['id']
+    session['usuario_nombre'] = user['nombre']
+    session['usuario_email'] = user['email']
+    session['usuario_foto'] = foto
+
+    return jsonify({'mensaje': f"¡Bienvenido/a, {user['nombre']}!"})
+
+
+@app.route('/api/sesion', methods=['GET'])
+def api_sesion():
+    if 'usuario_id' not in session:
+        return jsonify({'autenticado': False})
+
+    conn = get_db()
+    user = conn.execute(
+        'SELECT id, nombre, email, foto_perfil, creado_en FROM usuarios WHERE id = ?',
+        (session['usuario_id'],)
+    ).fetchone()
+    conn.close()
+
+    if not user:
+        session.clear()
+        return jsonify({'autenticado': False})
+
+    foto = user['foto_perfil'] if user['foto_perfil'] else AVATAR_DEFAULT
+    session['usuario_nombre'] = user['nombre']
+    session['usuario_foto'] = foto
+
+    return jsonify({
+        'autenticado': True,
+        'id': user['id'],
+        'nombre': user['nombre'],
+        'email': user['email'],
+        'foto_perfil': foto,
+        'creado_en': user['creado_en']
+    })
+
+
+@app.route('/api/perfil', methods=['POST'])
+def api_actualizar_perfil():
+    if 'usuario_id' not in session:
+        return jsonify({'error': 'Debes iniciar sesión.'}), 401
+
+    usuario_id = session['usuario_id']
+    nombre = request.form.get('nombre', '').strip()
+    nueva_foto = guardar_imagen(request.files.get('foto_perfil'))
+
+    conn = get_db()
+    user = conn.execute('SELECT * FROM usuarios WHERE id = ?', (usuario_id,)).fetchone()
+    if not user:
+        conn.close()
+        return jsonify({'error': 'Usuario no encontrado.'}), 404
+
+    nombre_final = nombre if nombre else user['nombre']
+    foto_final = nueva_foto if nueva_foto else (user['foto_perfil'] or AVATAR_DEFAULT)
+
+    conn.execute(
+        'UPDATE usuarios SET nombre = ?, foto_perfil = ? WHERE id = ?',
+        (nombre_final, foto_final, usuario_id)
+    )
+    conn.execute(
+        'UPDATE opiniones SET autor = ? WHERE usuario_id = ?',
+        (nombre_final, usuario_id)
+    )
+    conn.commit()
+    conn.close()
+
+    session['usuario_nombre'] = nombre_final
+    session['usuario_foto'] = foto_final
+
+    return jsonify({
+        'mensaje': 'Perfil actualizado correctamente.',
+        'nombre': nombre_final,
+        'foto_perfil': foto_final
+    })
+
+
+@app.route('/api/logout', methods=['POST'])
+def api_logout():
+    session.clear()
+    return jsonify({'mensaje': 'Sesión cerrada.'})
+
+
+# ================= API DE DEPORTIVOS Y OPINIONES =================
+@app.route('/api/deportivos', methods=['GET'])
+def listar_deportivos():
+    buscar = request.args.get('q', '').strip().lower()
+
+    conn = get_db()
+    rows = conn.execute('''
+        SELECT d.*, u.nombre AS creador_nombre, u.foto_perfil AS creador_foto
+        FROM deportivos d
+        LEFT JOIN usuarios u ON d.usuario_id = u.id
+        ORDER BY d.id DESC
+    ''').fetchall()
+
+    resultado = []
+    for row in rows:
+        fotos_rows = conn.execute(
+            'SELECT foto_url FROM fotos_deportivo WHERE deportivo_id = ? ORDER BY id ASC',
+            (row['id'],)
+        ).fetchall()
+        fotos_list = [f['foto_url'] for f in fotos_rows if f['foto_url']]
+        if not fotos_list and row['foto_url']:
+            fotos_list = [row['foto_url']]
+
+        opiniones_rows = conn.execute('''
+            SELECT o.id, o.autor, o.calificacion, o.comentario, o.creado_en,
+                   u.nombre AS usuario_nombre, u.foto_perfil AS usuario_foto
+            FROM opiniones o
+            LEFT JOIN usuarios u ON o.usuario_id = u.id
+            WHERE o.deportivo_id = ?
+            ORDER BY o.id DESC
+        ''', (row['id'],)).fetchall()
+
+        opiniones_list = []
+        for op in opiniones_rows:
+            opiniones_list.append({
+                'id': op['id'],
+                'autor': op['usuario_nombre'] or op['autor'],
+                'foto_perfil': op['usuario_foto'] or AVATAR_DEFAULT,
+                'calificacion': op['calificacion'],
+                'comentario': op['comentario'],
+                'creado_en': op['creado_en']
+            })
+
+        servicios_list = [s.strip() for s in row['servicios'].split(',') if s.strip()]
+
+        item = {
+            'id': row['id'],
+            'nombre': row['nombre'],
+            'direccion': row['direccion'],
+            'servicios': servicios_list,
+            'descripcion': row['descripcion'],
+            'foto': fotos_list[0] if fotos_list else '',
+            'fotos': fotos_list,
+            'opiniones': opiniones_list,
+            'creador_nombre': row['creador_nombre'] or 'Comunidad Sport Finder',
+            'creador_foto': row['creador_foto'] or AVATAR_DEFAULT
+        }
+
+        if buscar:
+            texto_buscable = f"{item['nombre']} {item['direccion']} {item['descripcion']} {' '.join(servicios_list)}".lower()
+            if buscar not in texto_buscable:
+                continue
+
+        resultado.append(item)
+
+    conn.close()
+    return jsonify(resultado)
+
+
+@app.route('/api/deportivos', methods=['POST'])
+def crear_deportivo():
+    if 'usuario_id' not in session:
+        return jsonify({'error': 'Debes iniciar sesión para registrar un deportivo.'}), 401
+
+    nombre = request.form.get('nombre', '').strip()
+    direccion = request.form.get('direccion', '').strip()
+    servicios = request.form.get('servicios', '').strip()
+    descripcion = request.form.get('descripcion', '').strip()
+
+    if not all([nombre, direccion, servicios, descripcion]):
+        return jsonify({'error': 'Todos los campos obligatorios deben llenarse.'}), 400
+
+    archivos = request.files.getlist('fotos')
+    if not archivos:
+        unica = request.files.get('foto')
+        if unica:
+            archivos = [unica]
+
+    if len(archivos) > 6:
+        return jsonify({'error': 'Puedes subir máximo 6 fotos por deportivo.'}), 400
+
+    urls_guardadas = []
+    for archivo in archivos:
+        if archivo and archivo.filename:
+            url = guardar_imagen(archivo)
+            if not url:
+                return jsonify({'error': 'Formato de imagen no permitido.'}), 400
+            urls_guardadas.append(url)
+
+    foto_principal = urls_guardadas[0] if urls_guardadas else ''
+
+    conn = get_db()
+    cursor = conn.cursor()
+    cursor.execute('''
+        INSERT INTO deportivos (nombre, direccion, servicios, descripcion, foto_url, usuario_id)
+        VALUES (?, ?, ?, ?, ?, ?)
+    ''', (nombre, direccion, servicios, descripcion, foto_principal, session['usuario_id']))
+    nuevo_id = cursor.lastrowid
+
+    for url in urls_guardadas:
+        cursor.execute('INSERT INTO fotos_deportivo (deportivo_id, foto_url) VALUES (?, ?)', (nuevo_id, url))
+
+    conn.commit()
+    conn.close()
+
+    return jsonify({'id': nuevo_id, 'fotos': urls_guardadas, 'mensaje': 'Deportivo registrado correctamente.'}), 201
+
+
+@app.route('/api/deportivos/<int:deportivo_id>/opiniones', methods=['POST'])
+def crear_opinion(deportivo_id):
+    if 'usuario_id' not in session:
+        return jsonify({'error': 'Debes iniciar sesión para publicar una opinión.'}), 401
+
+    data = request.get_json(silent=True) or {}
+    comentario = str(data.get('comentario', '')).strip()
+    try:
+        calificacion = int(data.get('calificacion', 5))
+    except (ValueError, TypeError):
+        calificacion = 5
+
+    if not comentario or not (1 <= calificacion <= 5):
+        return jsonify({'error': 'Escribe un comentario válido.'}), 400
+
+    conn = get_db()
+    existe = conn.execute('SELECT id FROM deportivos WHERE id = ?', (deportivo_id,)).fetchone()
+    if not existe:
+        conn.close()
+        return jsonify({'error': 'El deportivo no existe.'}), 404
+
+    autor = session.get('usuario_nombre', 'Usuario')
+    conn.execute('''
+        INSERT INTO opiniones (deportivo_id, usuario_id, autor, calificacion, comentario)
+        VALUES (?, ?, ?, ?, ?)
+    ''', (deportivo_id, session['usuario_id'], autor, calificacion, comentario))
+    conn.commit()
+    conn.close()
+
+    return jsonify({'mensaje': 'Opinión guardada.'}), 201
+
+
+if __name__ == '__main__':
+    init_db()
+    app.run(debug=True)

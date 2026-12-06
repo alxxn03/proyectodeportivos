@@ -1,0 +1,513 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sport Finder - Da un paso hacia una vida mejor</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  
+  <style>
+    :root {
+      --navy: #0A3D62;
+      --green: #0B8A42;
+      --green-hover: #087035;
+      --blue: #1565C0;
+      --blue-hover: #0f4f99;
+      --card-green: #EAF7EE;
+      --card-blue: #EBF5FB;
+      --text-muted: #4A6572;
+      --border-light: #E2E8F0;
+      --bg-page: #F8FAFC;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #FFFFFF;
+      color: var(--navy);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 260px;
+      background-color: #FFFFFF;
+      border-right: 1px solid var(--border-light);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 8px 28px 8px;
+    }
+
+    .brand-text h1 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-text span {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--green);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .nav-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      text-decoration: none;
+      color: var(--navy);
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: all 0.2s ease;
+    }
+
+    .nav-item svg {
+      width: 22px;
+      height: 22px;
+      flex-shrink: 0;
+    }
+
+    .nav-item:hover:not(.active) {
+      background-color: #F1F5F9;
+    }
+
+    .nav-item.active {
+      background-color: var(--card-green);
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .main-content {
+      flex: 1;
+      padding: 28px 36px;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+
+    .hero-banner {
+      position: relative;
+      border-radius: 24px;
+      padding: 56px 48px;
+      background-size: cover;
+      background-position: center;
+      background-repeat: no-repeat;
+      background-image:
+      linear-gradient(90deg, rgba(241, 245, 249, 0.96) 0%, rgba(241, 245, 249, 0.82) 45%, rgba(241, 245, 249, 0.1) 100%),
+      url('https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT7RkL1pb7amI6IaKOj4eOcCsPcPKWb6-LXgTNdV_LfsCJTNk_P3tKjMbo&s=10');
+      transition: background-image 0.8s ease-in-out;
+    }
+
+    .hero-content {
+      max-width: 490px;
+      z-index: 2;
+    }
+
+    .hero-title {
+      font-size: 2.75rem;
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.025em;
+      margin-bottom: 16px;
+    }
+
+    .hero-title .navy {
+      color: var(--navy);
+      display: block;
+    }
+
+    .hero-title .green {
+      color: var(--green);
+      display: block;
+    }
+
+    .hero-subtitle {
+      font-size: 1.05rem;
+      font-weight: 500;
+      color: var(--navy);
+      line-height: 1.45;
+      margin-bottom: 26px;
+    }
+
+    .btn-hero {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background-color: var(--green);
+      color: #FFFFFF;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 0.98rem;
+      padding: 14px 26px;
+      border-radius: 50px;
+      box-shadow: 0 6px 16px rgba(11, 138, 66, 0.25);
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .btn-hero:hover {
+      background-color: var(--green-hover);
+      transform: translateY(-2px);
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 34px 0 22px 0;
+    }
+
+    .section-pill {
+      width: 28px;
+      height: 6px;
+      background-color: var(--green);
+      border-radius: 99px;
+    }
+
+    .section-header h2 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.015em;
+    }
+
+    .cards-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+    }
+
+    .feature-card {
+      border-radius: 18px;
+      padding: 28px 20px 24px 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      text-decoration: none;
+      transition: transform 0.22s ease, box-shadow 0.22s ease;
+    }
+
+    .feature-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 10px 24px rgba(10, 61, 98, 0.08);
+    }
+
+    .feature-card.green-card {
+      background-color: var(--card-green);
+    }
+
+    .feature-card.blue-card {
+      background-color: var(--card-blue);
+    }
+
+    .card-icon {
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-bottom: 16px;
+    }
+
+    .feature-card h3 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 10px;
+    }
+
+    .feature-card p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+      margin-bottom: 22px;
+      flex: 1;
+    }
+
+    .circle-arrow {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #FFFFFF;
+      transition: transform 0.2s ease;
+    }
+
+    .feature-card:hover .circle-arrow {
+      transform: scale(1.08);
+    }
+
+    .green-card .circle-arrow {
+      background-color: var(--green);
+    }
+
+    .blue-card .circle-arrow {
+      background-color: var(--blue);
+    }
+
+    @media (max-width: 1100px) {
+      .cards-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    @media (max-width: 768px) {
+      body {
+        flex-direction: column;
+      }
+
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        border-right: none;
+        border-bottom: 1px solid var(--border-light);
+        padding: 16px;
+      }
+
+      .brand-row {
+        padding-bottom: 14px;
+      }
+
+      .nav-menu {
+        flex-direction: row;
+        overflow-x: auto;
+        padding-bottom: 4px;
+      }
+
+      .nav-item {
+        white-space: nowrap;
+        padding: 10px 14px;
+      }
+
+      .main-content {
+        padding: 20px 16px;
+      }
+
+      .hero-banner {
+        padding: 32px 24px;
+        min-height: 280px;
+      }
+
+      .hero-title {
+        font-size: 2rem;
+      }
+
+      .cards-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="brand-row">
+      <a href="/formulario.html" id="userNavBtn" title="Cuenta y registro" style="text-decoration:none; display:inline-flex; align-items:center;">
+        <svg width="42" height="30" viewBox="0 0 48 48" fill="none">
+          <circle cx="31" cy="9" r="4.5" fill="#0B8A42"/>
+          <path d="M16 19.5L23.5 16L29.5 19.5L36.5 16.5" stroke="#0B8A42" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M25.5 17.5L21.5 27.5L13 31.5" stroke="#0B8A42" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M22.5 26.5L29.5 31.5L27.5 40.5" stroke="#0B8A42" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+
+      <div class="brand-text">
+        <h1>Sport Finder</h1>
+        <span>Da un paso hacia una vida mejor</span>
+      </div>
+    </div>
+
+    <nav class="nav-menu">
+      <a href="/index.html" class="nav-item active">Inicio</a>
+      <a href="/deportivos.html" class="nav-item">Mapa</a>
+      <a href="/deportes.html" class="nav-item">Deportes</a>
+      <a href="/beneficios.html" class="nav-item">Como te ayuda el deporte</a>
+      <a href="/comunidad.html" class="nav-item">Comunidad y eventos</a>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+    <section class="hero-banner" id="hero-banner">
+      <div class="hero-content">
+        <h2 class="hero-title">
+          <span class="navy">Activa tu futuro</span>
+          <span class="green">con el deporte</span>
+        </h2>
+        <p class="hero-subtitle">
+          Encuentra actividades deportivas cerca de ti y elige alternativas saludables.
+        </p>
+        <a href="/deportivos.html" class="btn-hero">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M12 2C8.13 2 5 5.13 5 9C5 14.25 12 22 12 22C12 22 19 14.25 19 9C19 5.13 15.87 2 12 2ZM12 11.5C10.62 11.5 9.5 10.38 9.5 9C9.5 7.62 10.62 6.5 12 6.5C13.38 6.5 14.5 7.62 14.5 9C14.5 10.38 13.38 11.5 12 11.5Z"/>
+          </svg>
+          Encuentra un deportivo
+        </a>
+      </div>
+    </section>
+
+    <div class="section-header">
+      <span class="section-pill"></span>
+      <h2>¿Qué puedes hacer aquí?</h2>
+    </div>
+
+    <section class="cards-grid">
+      <a href="/deportes.html" class="feature-card blue-card">
+        <div class="card-icon">
+          <svg width="78" height="72" viewBox="0 0 84 76" fill="none">
+            <circle cx="32" cy="34" r="24" fill="#FFFFFF" stroke="#0B8A42" stroke-width="3.5"/>
+            <polygon points="32,23 40,29 37,38 27,38 24,29" fill="#0B8A42"/>
+            <path d="M32 10V23M40 29L52 24M37 38L44 49M27 38L20 49M24 29L12 24" stroke="#0B8A42" stroke-width="2.5"/>
+            <path d="M25 11L32 15L39 11M53 20L50 28L55 35M47 48L40 47L37 54M17 48L24 47L27 54M11 20L14 28L9 35" fill="#0B8A42"/>
+            <circle cx="57" cy="48" r="19" fill="#1565C0" stroke="#FFFFFF" stroke-width="3"/>
+            <path d="M39 48H75M57 30V66M44 35C50 42 50 54 44 61M70 35C64 42 64 54 70 61" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <h3>Deportes</h3>
+        <p>Conoce las disciplinas disponibles y elige tu favorita.</p>
+        <span class="circle-arrow">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M13 5l7 7-7 7"/>
+          </svg>
+        </span>
+      </a>
+
+      <a href="/deportivos.html" class="feature-card blue-card">
+        <div class="card-icon">
+          <svg width="74" height="72" viewBox="0 0 76 74" fill="none">
+            <polygon points="10,28 28,22 28,62 10,68" fill="#66BB6A"/>
+            <polygon points="28,22 48,28 48,68 28,62" fill="#43A047"/>
+            <polygon points="48,28 66,22 66,62 48,68" fill="#81C784"/>
+            <path d="M10 46L28 40L48 48L66 40" stroke="#FFFFFF" stroke-width="3.5" stroke-linecap="round"/>
+            <path d="M28 22V62M48 28V68" stroke="#FFFFFF" stroke-width="2.5"/>
+            <path d="M38 6C29.7 6 23 12.7 23 21C23 32.25 38 46 38 46C38 46 53 32.25 53 21C53 12.7 46.3 6 38 6Z" fill="#1565C0"/>
+            <circle cx="38" cy="21" r="6" fill="#FFFFFF"/>
+          </svg>
+        </div>
+        <h3>Mapa</h3>
+        <p>Encuentra instalaciones deportivas cerca de ti, con su ubicación y datos de contacto.</p>
+        <span class="circle-arrow">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M13 5l7 7-7 7"/>
+          </svg>
+        </span>
+      </a>
+
+      <a href="/beneficios.html" class="feature-card blue-card">
+        <div class="card-icon">
+          <svg width="70" height="72" viewBox="0 0 72 74" fill="none">
+            <path d="M36 8L12 18V36C12 51.5 22.2 65.8 36 70C49.8 65.8 60 51.5 60 36V18L36 8Z" fill="#FFFFFF" stroke="#1565C0" stroke-width="4" stroke-linejoin="round"/>
+            <path d="M36 51C36 51 23 42.5 23 33.5C23 29.5 26 26.5 29.8 26.5C32.2 26.5 34.5 27.8 36 29.8C37.5 27.8 39.8 26.5 42.2 26.5C46 26.5 49 29.5 49 33.5C49 42.5 36 51 36 51Z" fill="#43A047"/>
+          </svg>
+        </div>
+        <h3>Como te ayuda el deporte</h3>
+        <p>Conoce como el deporte puede ayudarte a crear habitos saludables, encontrar nuevas motivaciones y darte la oportunidad de explorar algo nuevo.</p>
+        <span class="circle-arrow">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M5 12h14M13 5l7 7-7 7"/>
+          </svg>
+        </span>
+      </a>
+    </section>
+  </main>
+
+  <script>
+    async function cargarEstadoUsuarioGlobal() {
+  const btn = document.getElementById('userNavBtn');
+  if (!btn) return;
+
+  btn.href = '/formulario.html';
+
+  try {
+    const res = await fetch('/api/sesion', { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+
+    if (data.autenticado && data.foto_perfil) {
+      const nombreSeguro = String(data.nombre || 'Mi perfil')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+      const fotoSegura = String(data.foto_perfil)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;');
+
+      btn.title = `Perfil de ${nombreSeguro}`;
+      btn.innerHTML = `
+        <img src="${fotoSegura}" alt="${nombreSeguro}"
+             style="width:40px; height:40px; border-radius:50%; object-fit:cover; border:2.5px solid #0B8A42; display:block;">
+      `;
+    }
+  } catch {
+    
+  }
+}
+
+document.addEventListener('DOMContentLoaded', cargarEstadoUsuarioGlobal);
+
+const heroBanner = document.getElementById('heroBanner');
+  const imagenesBanner = [
+    "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT7RkL1pb7amI6IaKOj4eOcCsPcPKWb6-LXgTNdV_LfsCJTNk_P3tKjMbo&s=10",
+    "https://i.guim.co.uk/img/static/sys-images/Guardian/Pix/pictures/2015/7/7/1436226531885/Floyd-Mayweather-Jr.-009.jpg?width=465&dpr=1&s=none&crop=none",
+    "https://triatletasenred.sport.es/wp-content/uploads/bolt-scaled.jpeg",
+    "https://upload.wikimedia.org/wikipedia/commons/6/67/Maradona_vs_england.jpg?utm_source=es.wikipedia.org&utm_campaign=parser&utm_content=thumbnail_unscaled",
+    "https://img.olympics.com/images/image/private/t_s_16_9_g_auto/t_s_w1460/f_auto/primary/mfk09k74pggyljv7twej",
+    "https://hips.hearstapps.com/hmg-prod/images/michael-jordan-1587661339.jpg?crop=1xw:0.7137546468401487xh;0,0.0124xh&resize=980:*",
+    "https://www.ole.com.ar/2025/05/31/k0tcurlRi_720x0__1.jpg"
+  ];
+
+    imagenesBanner.forEach((ruta) => {
+    const img = new Image();
+    img.src = ruta;
+  });
+
+  let indiceActual = 0;
+
+  function cambiarImagenBanner() {
+    indiceActual = (indiceActual + 1) % imagenesBanner.length;
+    const nuevaImagen = imagenesBanner[indiceActual];
+
+    heroBanner.style.backgroundImage = `
+      linear-gradient(90deg, rgba(241, 245, 249, 0.96) 0%, rgba(241, 245, 249, 0.82) 45%, rgba(241, 245, 249, 0.1) 100%),
+      url('${nuevaImagen}')
+    `;
+  }
+
+  setInterval(cambiarImagenBanner, 5000);
+  </script>
+  <script src="/static/js/sesion.js"></script>
+</body>
+</html>

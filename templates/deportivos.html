@@ -1,0 +1,1442 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Deportivos cercanos - Sport Finder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --navy: #0A3D62;
+      --green: #0B8A42;
+      --green-hover: #087035;
+      --blue: #1565C0;
+      --blue-hover: #0f4f99;
+      --card-green: #EAF7EE;
+      --card-blue: #EBF5FB;
+      --text-muted: #4A6572;
+      --border-light: #E2E8F0;
+      --bg-page: #F8FAFC;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #FFFFFF;
+      color: var(--navy);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 260px;
+      background-color: #FFFFFF;
+      border-right: 1px solid var(--border-light);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 8px 28px 8px;
+    }
+
+    .brand-text h1 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-text span {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--green);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .nav-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      text-decoration: none;
+      color: var(--navy);
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: all 0.2s ease;
+    }
+
+    .nav-item:hover:not(.active) { background-color: #F1F5F9; }
+
+    .nav-item.active {
+      background-color: var(--card-green);
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .main-content {
+      flex: 1;
+      padding: 28px 36px;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .top-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .page-title-group {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .section-pill {
+      width: 28px;
+      height: 6px;
+      background-color: var(--green);
+      border-radius: 99px;
+    }
+
+    .page-title-group h2 {
+      font-size: 1.65rem;
+      font-weight: 800;
+      color: var(--navy);
+      letter-spacing: -0.02em;
+    }
+
+    .page-subtitle {
+      color: var(--text-muted);
+      font-size: 0.92rem;
+      margin-top: 4px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background-color: var(--green);
+      color: #FFFFFF;
+      border: none;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.95rem;
+      padding: 12px 22px;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0 6px 16px rgba(11, 138, 66, 0.22);
+      transition: transform 0.2s ease, background-color 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--green-hover);
+      transform: translateY(-2px);
+    }
+
+    .filters-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-light);
+      padding: 14px 18px;
+      border-radius: 16px;
+      margin-bottom: 20px;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 10px;
+      border: 1px solid #CBD5E1;
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--navy);
+      background-color: #FFFFFF;
+    }
+
+    .filter-banner {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background-color: var(--card-green);
+      color: var(--navy);
+      border: 1px solid var(--green);
+      border-radius: 14px;
+      padding: 12px 16px;
+      margin-bottom: 20px;
+      font-size: 0.92rem;
+      font-weight: 700;
+    }
+
+    .filter-banner.visible { display: flex; }
+
+    .btn-clear-filter {
+      background-color: var(--green);
+      color: #FFFFFF;
+      padding: 7px 14px;
+      border-radius: 10px;
+      text-decoration: none;
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .deportivos-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 20px;
+    }
+
+    .deportivo-card {
+      background-color: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 4px 16px rgba(10, 61, 98, 0.05);
+      display: flex;
+      flex-direction: column;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease;
+    }
+
+    .deportivo-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 12px 26px rgba(10, 61, 98, 0.1);
+      border-color: var(--green);
+    }
+
+    .deportivo-img-wrap {
+      height: 185px;
+      background-color: var(--card-blue);
+      overflow: hidden;
+    }
+
+    .deportivo-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .deportivo-body {
+      padding: 16px 18px 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .deportivo-body h3 {
+      font-size: 1.12rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .rating-pill {
+      background-color: var(--card-green);
+      color: var(--green);
+      font-weight: 800;
+      font-size: 0.8rem;
+      padding: 4px 10px;
+      border-radius: 99px;
+      white-space: nowrap;
+    }
+
+    .pagination-bar {
+      margin-top: 28px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .page-btn {
+      padding: 9px 15px;
+      border-radius: 11px;
+      border: 1px solid var(--border-light);
+      background-color: #FFFFFF;
+      color: var(--navy);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .page-btn:hover:not(:disabled) {
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .page-btn.active {
+      background-color: var(--green);
+      border-color: var(--green);
+      color: #FFFFFF;
+    }
+
+    .page-btn:disabled { opacity: 0.45; cursor: not-allowed; }
+
+    .page-indicator {
+      width: 100%;
+      text-align: center;
+      font-size: 0.82rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background-color: rgba(10, 61, 98, 0.5);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 18px;
+      z-index: 1000;
+    }
+
+    .modal-backdrop.open { display: flex; }
+
+    .modal-card {
+      background-color: #FFFFFF;
+      border-radius: 22px;
+      width: 100%;
+      max-width: 680px;
+      max-height: 90vh;
+      overflow-y: auto;
+      padding: 24px;
+      box-shadow: 0 20px 45px rgba(10, 61, 98, 0.24);
+      position: relative;
+    }
+
+    .modal-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+
+    .modal-header h3 {
+      font-size: 1.35rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .close-btn {
+      background: #F1F5F9;
+      border: none;
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--navy);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .detalle-img-main {
+      width: 100%;
+      height: 240px;
+      object-fit: cover;
+      border-radius: 16px;
+      background-color: var(--card-blue);
+      display: block;
+    }
+
+    .thumbs-strip {
+      display: flex;
+      gap: 8px;
+      margin-top: 10px;
+      margin-bottom: 14px;
+      overflow-x: auto;
+    }
+
+    .thumb-item {
+      width: 68px;
+      height: 48px;
+      object-fit: cover;
+      border-radius: 8px;
+      border: 2px solid transparent;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .thumb-item.active { border-color: var(--green); }
+
+    .author-badge {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin: 12px 0;
+      padding: 9px 12px;
+      background-color: var(--bg-page);
+      border-radius: 12px;
+      border: 1px solid var(--border-light);
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .author-badge img {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--green);
+    }
+
+    .deportivo-desc {
+      font-size: 0.92rem;
+      color: var(--text-muted);
+      line-height: 1.55;
+      margin: 12px 0;
+    }
+
+    .servicios-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+      margin-bottom: 14px;
+    }
+
+    .servicio-tag {
+      background-color: var(--card-green);
+      color: var(--green);
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 5px 10px;
+      border-radius: 8px;
+    }
+
+    .deportivo-meta {
+      font-size: 0.88rem;
+      color: var(--navy);
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+
+    .reviews-box {
+      background-color: var(--bg-page);
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 14px;
+    }
+
+    .reviews-header h4 {
+      font-size: 0.92rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 10px;
+    }
+
+    .review-item {
+      background-color: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      padding: 9px 12px;
+      margin-bottom: 8px;
+      font-size: 0.84rem;
+    }
+
+    .review-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 4px;
+    }
+
+    .review-user {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .review-user img {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      object-fit: cover;
+    }
+
+    .review-stars { color: var(--green); }
+
+    .review-text {
+      color: var(--text-muted);
+      line-height: 1.4;
+      font-size: 0.84rem;
+    }
+
+    .review-form {
+      display: grid;
+      grid-template-columns: 1fr 90px;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .review-form select,
+    .review-form textarea {
+      width: 100%;
+      padding: 8px 10px;
+      border: 1px solid #CBD5E1;
+      border-radius: 8px;
+      font-family: inherit;
+      font-size: 0.84rem;
+      color: var(--navy);
+      background-color: #FFFFFF;
+    }
+
+    .review-form textarea {
+      grid-column: 1 / -1;
+      resize: vertical;
+      min-height: 54px;
+    }
+
+    .review-form button {
+      grid-column: 1 / -1;
+      background-color: var(--blue);
+      color: #FFFFFF;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 12px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .review-form button:hover { background-color: var(--blue-hover); }
+
+    .form-group { margin-bottom: 14px; }
+
+    .form-group label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      color: var(--navy);
+      margin-bottom: 6px;
+    }
+
+    .form-group input,
+    .form-group textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #CBD5E1;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.9rem;
+      color: var(--navy);
+    }
+
+    .foto-preview-grid {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 18px;
+    }
+
+    .btn-cancel {
+      background-color: #F1F5F9;
+      color: var(--navy);
+      border: none;
+      padding: 11px 18px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .empty-state {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 40px 20px;
+      background-color: var(--bg-page);
+      border-radius: 16px;
+      color: var(--text-muted);
+    }
+
+    @media (max-width: 1024px) {
+      .deportivos-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 768px) {
+      body { flex-direction: column; }
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        border-right: none;
+        border-bottom: 1px solid var(--border-light);
+        padding: 16px;
+      }
+      .nav-menu { flex-direction: row; overflow-x: auto; padding-bottom: 4px; }
+      .nav-item { white-space: nowrap; padding: 10px 14px; }
+      .main-content { padding: 20px 16px; }
+      .deportivos-grid { grid-template-columns: 1fr; }
+    }
+
+    .info-tabs-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin: 14px 0 10px;
+    }
+
+    .btn-info-tab {
+      padding: 11px 14px;
+      border-radius: 12px;
+      border: 1.5px solid var(--border-light);
+      background-color: var(--bg-page);
+      color: var(--navy);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+
+    .btn-info-tab.active {
+      background-color: var(--card-green);
+      border-color: var(--green);
+      color: var(--green);
+    }
+
+    .info-panel-box {
+      display: none;
+      background-color: var(--card-blue);
+      border: 1px solid #BFDBFE;
+      border-radius: 14px;
+      padding: 14px 16px;
+      margin-bottom: 16px;
+      font-size: 0.88rem;
+      color: var(--navy);
+      line-height: 1.6;
+      white-space: pre-line;
+    }
+
+    .info-panel-box.visible {
+      display: block;
+    }
+
+    .auth-prompt-overlay {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(10, 61, 98, 0.55);
+      backdrop-filter: blur(4px);
+      z-index: 3000;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .auth-prompt-overlay.open {
+      display: flex;
+    }
+
+    .auth-prompt-card {
+      background: #FFFFFF;
+      border-radius: 22px;
+      width: 100%;
+      max-width: 400px;
+      padding: 28px 24px;
+      text-align: center;
+      box-shadow: 0 20px 45px rgba(10, 61, 98, 0.22);
+      border: 1px solid var(--border-light);
+      animation: popIn 0.2s ease;
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.95); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    .auth-prompt-icon {
+      width: 56px;
+      height: 56px;
+      border-radius: 16px;
+      background: var(--card-green);
+      color: var(--green);
+      font-size: 1.7rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 14px;
+    }
+
+    .auth-prompt-card h3 {
+      font-size: 1.25rem;
+      font-weight: 800;
+      color: var(--navy);
+      margin-bottom: 8px;
+    }
+
+    .auth-prompt-card p {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-bottom: 20px;
+    }
+
+    .auth-prompt-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .btn-prompt-cancel {
+      padding: 11px;
+      border-radius: 12px;
+      border: 1px solid #CBD5E1;
+      background: var(--bg-page);
+      color: var(--navy);
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+    }
+
+    .btn-prompt-login {
+      padding: 11px;
+      border-radius: 12px;
+      border: none;
+      background: var(--green);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.9rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .btn-prompt-login:hover {
+      background: var(--green-hover);
+    }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar">
+  <div class="brand-row">
+    <a href="/formulario.html" id="userNavBtn" title="Cuenta y registro" style="text-decoration:none; display:inline-flex; align-items:center;">
+      <svg width="36" height="36" viewBox="0 0 48 48" fill="none">
+        <circle cx="31" cy="9" r="4.5" fill="#0B8A42"/>
+        <path d="M16 19.5L23.5 16L29.5 19.5L36.5 16.5" stroke="#0B8A42" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M25.5 17.5L21.5 27.5L13 31.5" stroke="#0B8A42" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+        <path d="M22.5 26.5L29.5 31.5L27.5 40.5" stroke="#0B8A42" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+      </svg>
+    </a>
+      <div class="brand-text">
+        <h1>Sport Finder</h1>
+        <span>Da un paso hacia una vida mejor</span>
+      </div>
+    </div>
+
+    <nav class="nav-menu">
+      <a href="index.html" class="nav-item">Inicio</a>
+      <a href="deportivos.html" class="nav-item active"> Mapa</a>
+      <a href="deportes.html" class="nav-item">Deportes</a>
+      <a href="beneficios.html" class="nav-item">Como te ayuda el deporte</a>
+      <a href="comunidad.html" class="nav-item">Comunidad y eventos</a>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+    <div class="top-bar">
+      <div>
+        <div class="page-title-group">
+          <span class="section-pill"></span>
+          <h2>Deportivos cercanos</h2>
+        </div>
+        <p class="page-subtitle">Presiona un sitio para ver su información</p>
+      </div>
+
+      <button type="button" class="btn-primary" id="btnOpenModal">
+        <span>+ Registrar sitio</span>
+      </button>
+    </div>
+
+    <div class="filters-bar">
+      <input type="text" id="searchInput" class="search-input" placeholder="Buscar por nombre, servicio o dirección...">
+    </div>
+
+    <div id="filterBanner" class="filter-banner"></div>
+
+    <section class="deportivos-grid" id="deportivosGrid"></section>
+
+    <div id="paginationBar" class="pagination-bar"></div>
+  </main>
+
+  <div class="modal-backdrop" id="modalDetalle" aria-hidden="true">
+    <div class="modal-card" id="detalleContenido"></div>
+  </div>
+
+  <div class="modal-backdrop" id="modalRegistrar" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Registrar nuevo deportivo</h3>
+        <button type="button" class="close-btn" id="btnCloseModal">&times;</button>
+      </div>
+
+      <form id="formDeportivo">
+        <div class="form-group">
+          <label for="nombreSitio">Nombre del deportivo *</label>
+          <input type="text" id="nombreSitio" required placeholder="Ej. Deportivo El Tepalcate">
+        </div>
+
+        <div class="form-group">
+          <label for="direccionSitio">Dirección y horario *</label>
+          <input type="text" id="direccionSitio" required placeholder="Ej. Av. Principal #120 · Lun a Dom 6:00 - 21:00">
+        </div>
+
+        <div class="form-group">
+          <label for="serviciosSitio">Servicios / canchas (separados por coma) *</label>
+          <input type="text" id="serviciosSitio" required placeholder="Ej. Fútbol, Básquetbol, Alberca, Bebederos">
+        </div>
+
+        <div class="form-group">
+          <label for="descripcionSitio">Descripción del lugar *</label>
+          <textarea id="descripcionSitio" rows="3" required placeholder="Cuéntanos cómo son las instalaciones, ambiente o clases gratuitas..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="horariosSitio">Horarios por deporte (opcional)</label>
+          <textarea id="horariosSitio" rows="3" placeholder="Ej. Fútbol: Lun y Mié 16:00 - 18:00"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="requisitosSitio">Requisitos de inscripción (opcional)</label>
+          <textarea id="requisitosSitio" rows="3" placeholder="Ej. Copia de CURP, certificado médico..."></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="telefonoSitio">Teléfono de contacto (opcional)</label>
+          <input type="tel" id="telefonoSitio" placeholder="Ej. 55 1234 5678">
+        </div>
+
+        <div class="form-group">
+          <label for="fotoSitio">Fotos del sitio (opcional, máximo 6)</label>
+          <input type="file" id="fotoSitio" accept="image/*" multiple>
+          <div id="fotoPreviewGrid" class="foto-preview-grid"></div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" id="btnCancelModal">Cancelar</button>
+          <button type="submit" class="btn-primary">Publicar deportivo</button>
+        </div>
+
+  <div id="modalRequiereSesion" class="auth-prompt-overlay">
+    <div class="auth-prompt-card">
+      <div class="auth-prompt-icon">🏟️</div>
+      <h3>¡Únete a Sport Finder!</h3>
+      <p id="textoRequiereSesion">
+        Inicia sesión o crea una cuenta gratuita para registrar nuevos sitios.
+      </p>
+      <div class="auth-prompt-actions">
+        <button type="button" class="btn-prompt-cancel" id="btnCerrarAuthPrompt">Ahora no</button>
+        <a href="/formulario.html" class="btn-prompt-login">Iniciar sesión</a>
+      </div>
+    </div>
+  </div>
+      </form>
+    </div>
+  </div>
+
+  <script>
+    const VENUES_PER_PAGE = 6;
+    const IMAGEN_POR_DEFECTO = 'https://images.unsplash.com/photo-1546519638-68e109498ffc?auto=format&fit=crop&w=900&q=80';
+
+    let currentPage = 1;
+    let deportivosActuales = [];
+    let deportivoAbiertoId = null;
+    let archivosFotosTemporales = [];
+    let usuarioActual = null;
+    let tabActiva = null;
+
+    const params = new URLSearchParams(window.location.search);
+    const deporteFiltro = (params.get('deporte') || '').trim();
+
+    const quitarAcentos = (texto) =>
+      (texto || '').normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase();
+
+    function calcularPromedio(opiniones) {
+      if (!opiniones || opiniones.length === 0) return 'Sin reseñas';
+      const suma = opiniones.reduce((acc, item) => acc + Number(item.calificacion), 0);
+      return `★ ${(suma / opiniones.length).toFixed(1)} (${opiniones.length})`;
+    }
+
+    function escapeHTML(texto) {
+      const div = document.createElement('div');
+      div.textContent = texto ?? '';
+      return div.innerHTML;
+    }
+
+    async function cargarEstadoUsuario() {
+      try {
+        const res = await fetch('/api/sesion');
+        const data = await res.json();
+        const btn = document.getElementById('userNavBtn');
+
+        if (data.autenticado) {
+          usuarioActual = data;
+          if (btn) {
+            btn.title = `Perfil de ${data.nombre}`;
+            btn.innerHTML = `
+              <img src="${escapeHTML(data.foto_perfil)}" alt="${escapeHTML(data.nombre)}"
+                   style="width:40px; height:40px; border-radius:50%; object-fit:cover; border:2.5px solid #0B8A42;">
+            `;
+          }
+        } else {
+          usuarioActual = null;
+        }
+      } catch {
+        usuarioActual = null;
+      }
+    }
+
+    function cambiarFotoDetalle(urlFoto, miniaturaEl) {
+      const imgPrincipal = document.getElementById('detalle-img-principal');
+      if (imgPrincipal) imgPrincipal.src = urlFoto;
+
+      document.querySelectorAll('#detalleContenido .thumb-item').forEach(el => el.classList.remove('active'));
+      if (miniaturaEl) miniaturaEl.classList.add('active');
+    }
+
+    function abrirModalDetalle(dep) {
+      deportivoAbiertoId = dep.id;
+      const fotos = Array.isArray(dep.fotos) && dep.fotos.length
+        ? dep.fotos
+        : (dep.foto ? [dep.foto] : [IMAGEN_POR_DEFECTO]);
+
+      const opiniones = Array.isArray(dep.opiniones) ? dep.opiniones : [];
+      const servicios = Array.isArray(dep.servicios) ? dep.servicios : [];
+
+      document.getElementById('detalleContenido').innerHTML = `
+        <div class="modal-header">
+          <h3>${escapeHTML(dep.nombre)}</h3>
+          <button type="button" class="close-btn" onclick="cerrarModalDetalle()">&times;</button>
+        </div>
+
+        <img id="detalle-img-principal" class="detalle-img-main" src="${escapeHTML(fotos[0])}" alt="Foto de ${escapeHTML(dep.nombre)}">
+
+        ${fotos.length > 1 ? `
+          <div class="thumbs-strip">
+            ${fotos.map((url, idx) => `
+              <img
+                src="${escapeHTML(url)}"
+                alt="Miniatura ${idx + 1}"
+                class="thumb-item ${idx === 0 ? 'active' : ''}"
+                onclick="cambiarFotoDetalle('${escapeHTML(url)}', this)"
+              >
+            `).join('')}
+          </div>
+        ` : ''}
+
+        <div class="author-badge">
+          <img src="${escapeHTML(dep.creador_foto)}" alt="${escapeHTML(dep.creador_nombre)}">
+          <span>Publicado por <strong style="color:var(--navy);">${escapeHTML(dep.creador_nombre)}</strong></span>
+        </div>
+
+        <p class="deportivo-desc">${escapeHTML(dep.descripcion)}</p>
+
+        <div class="servicios-list">
+          ${servicios.map(srv => `<span class="servicio-tag">${escapeHTML(srv)}</span>`).join('')}
+        </div>
+
+        <div class="deportivo-meta">
+          <span>📍 ${escapeHTML(dep.direccion)}</span>
+        </div>
+        <div style="margin-top:6px; font-size:0.86rem; color:var(--text-muted);">
+          ${dep.telefono ? `📞 Teléfono: <a href="tel:${escapeHTML(dep.telefono)}" style="color:var(--green); font-weight:700;">${escapeHTML(dep.telefono)}</a>` : '📞 Teléfono no registrado'}
+        </div>
+
+        ${
+          window.estadoUsuarioGlobal?.es_admin
+            ? `
+              <div style="margin-bottom:14px; display:flex; justify-content:flex-end;">
+                <button type="button" onclick="eliminarDeportivo(${dep.id})"
+                        style="background:#FEF2F2; color:#B91C1C; border:1px solid #FECACA; padding:8px 14px; border-radius:10px; font-family:inherit; font-weight:700; font-size:0.84rem; cursor:pointer;">
+                  Eliminar deportivo
+                </button>
+              </div>
+            `
+            : ''
+        }
+        <div class="info-tabs-row">
+          <button type="button" class="btn-info-tab" id="btnTabHorarios" onclick="mostrarInfoExtra('horarios')">
+            🕒 Horarios por deporte
+          </button>
+          <button type="button" class="btn-info-tab" id="btnTabRequisitos" onclick="mostrarInfoExtra('requisitos')">
+            📋 Requisitos de inscripción
+          </button>
+        </div>
+
+        <div id="panelInfoExtra" class="info-panel-box"></div>
+
+        <div class="reviews-box">
+          <div class="reviews-header">
+            <h4>Reseñas de la comunidad (${opiniones.length}) · ${calcularPromedio(opiniones)}</h4>
+          </div>
+
+          <div class="reviews-list">
+            ${
+              opiniones.length === 0
+                ? '<p class="review-text">Aún no hay opiniones. ¡Sé el primero en comentar!</p>'
+                : opiniones.map(op => `
+                    <div class="review-item">
+                      <div class="review-top">
+                        <div class="review-user">
+                          <img src="${escapeHTML(op.foto_perfil)}" alt="${escapeHTML(op.autor)}">
+                          <span>${escapeHTML(op.autor)}</span>
+                        </div>
+                        <span class="review-stars">${'★'.repeat(Number(op.calificacion))}${'☆'.repeat(5 - Number(op.calificacion))}</span>
+                      </div>
+                      <p class="review-text">${escapeHTML(op.comentario)}</p>
+                    </div>
+                  `).join('')
+            }
+          </div>
+
+          ${
+            usuarioActual
+              ? `
+                <form class="review-form" onsubmit="agregarOpinion(event, ${dep.id})">
+                  <div class="review-user" style="font-size:0.83rem; font-weight:700; color:var(--navy);">
+                    <img src="${escapeHTML(usuarioActual.foto_perfil)}" alt="${escapeHTML(usuarioActual.nombre)}">
+                    <span>Comentando como ${escapeHTML(usuarioActual.nombre)}</span>
+                  </div>
+                  <select name="calificacion" aria-label="Calificación">
+                    <option value="5">5 ★</option>
+                    <option value="4">4 ★</option>
+                    <option value="3">3 ★</option>
+                    <option value="2">2 ★</option>
+                    <option value="1">1 ★</option>
+                  </select>
+                  <textarea name="comentario" placeholder="Escribe una reseña sobre este sitio..." required></textarea>
+                  <button type="submit">Publicar reseña</button>
+                </form>
+              `
+              : `
+                <div style="margin-top:10px; padding:12px; background:#EAF7EE; border-radius:10px; text-align:center; font-size:0.85rem;">
+                  <strong>Debes tener una cuenta para dejar una reseña</strong><br>
+                  <a href="/formulario.html" style="display:inline-block; margin-top:6px; background:#0B8A42; color:#fff; padding:7px 14px; border-radius:8px; text-decoration:none; font-weight:700;">
+                    Iniciar sesión o crear cuenta
+                  </a>
+                </div>
+              `
+          }
+        </div>
+      `;
+
+      document.getElementById('modalDetalle').classList.add('open');
+      document.getElementById('modalDetalle').setAttribute('aria-hidden', 'false');
+    }
+
+    
+
+    function mostrarInfoExtra(tipo) {
+      const dep = deportivosActuales.find(item => item.id === deportivoAbiertoId);
+      if (!dep) return;
+
+      const panel = document.getElementById('panelInfoExtra');
+      const btnH = document.getElementById('btnTabHorarios');
+      const btnR = document.getElementById('btnTabRequisitos');
+
+      if (tabActiva === tipo) {
+        tabActiva = null;
+        panel.classList.remove('visible');
+        btnH.classList.remove('active');
+        btnR.classList.remove('active');
+        return;
+      }
+
+      tabActiva = tipo;
+      btnH.classList.toggle('active', tipo === 'horarios');
+      btnR.classList.toggle('active', tipo === 'requisitos');
+
+      const telAviso = dep.telefono ? `\n\n📞 Para más informes llama al: ${escapeHTML(dep.telefono)}` : '';
+
+      if (tipo === 'horarios') {
+        panel.textContent = dep.horarios_info
+          ? dep.horarios_info
+          : `No hay horarios registrados todavía.${telAviso}`;
+      } else {
+        panel.textContent = dep.requisitos_info
+          ? dep.requisitos_info
+          : `No hay requisitos registrados todavía.${telAviso}`;
+      }
+
+      panel.classList.add('visible');
+    }
+
+    function cerrarModalDetalle() {
+      deportivoAbiertoId = null;
+      document.getElementById('modalDetalle').classList.remove('open');
+      document.getElementById('modalDetalle').setAttribute('aria-hidden', 'true');
+    }
+
+    function renderizarPagina(pagina) {
+      const grid = document.getElementById('deportivosGrid');
+      const paginationBar = document.getElementById('paginationBar');
+      const filterBanner = document.getElementById('filterBanner');
+
+      if (deporteFiltro) {
+        filterBanner.classList.add('visible');
+        filterBanner.innerHTML = `
+          <span>Mostrando sitios donde puedes practicar: <strong>${escapeHTML(deporteFiltro)}</strong> (${deportivosActuales.length} encontrados)</span>
+          <a href="/deportivos.html" class="btn-clear-filter">Ver todos los sitios</a>
+        `;
+      } else {
+        filterBanner.classList.remove('visible');
+      }
+
+      if (!Array.isArray(deportivosActuales) || deportivosActuales.length === 0) {
+        grid.innerHTML = `
+          <div class="empty-state">
+            <p><strong>No se encontraron sitios registrados.</strong></p>
+            <p>Puedes cambiar tu búsqueda o hacer clic en <strong>+ Registrar sitio</strong> para agregar uno nuevo.</p>
+          </div>
+        `;
+        paginationBar.innerHTML = '';
+        return;
+      }
+
+      const totalPaginas = Math.max(1, Math.ceil(deportivosActuales.length / VENUES_PER_PAGE));
+      currentPage = Math.min(Math.max(1, pagina), totalPaginas);
+
+      const inicio = (currentPage - 1) * VENUES_PER_PAGE;
+      const paginaActual = deportivosActuales.slice(inicio, inicio + VENUES_PER_PAGE);
+
+      grid.innerHTML = paginaActual.map(dep => {
+        const fotoPrincipal = dep.foto || (dep.fotos && dep.fotos[0]) || IMAGEN_POR_DEFECTO;
+        return `
+          <article class="deportivo-card" onclick="abrirModalDetallePorId(${dep.id})">
+            <div class="deportivo-img-wrap">
+              <img src="${escapeHTML(fotoPrincipal)}" alt="Foto de ${escapeHTML(dep.nombre)}">
+            </div>
+            <div class="deportivo-body">
+              <h3>${escapeHTML(dep.nombre)}</h3>
+              <span class="rating-pill">${calcularPromedio(dep.opiniones)}</span>
+            </div>
+          </article>
+        `;
+      }).join('');
+
+      renderizarPaginacion(totalPaginas, deportivosActuales.length);
+    }
+
+    function abrirModalDetallePorId(id) {
+      const dep = deportivosActuales.find(item => item.id === id);
+      if (dep) abrirModalDetalle(dep);
+    }
+
+    function renderizarPaginacion(totalPaginas, totalItems) {
+      const paginationBar = document.getElementById('paginationBar');
+      paginationBar.innerHTML = '';
+
+      const btnAnterior = document.createElement('button');
+      btnAnterior.type = 'button';
+      btnAnterior.className = 'page-btn';
+      btnAnterior.textContent = '← Anterior';
+      btnAnterior.disabled = currentPage === 1;
+      btnAnterior.addEventListener('click', () => {
+        renderizarPagina(currentPage - 1);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      paginationBar.appendChild(btnAnterior);
+
+      for (let i = 1; i <= totalPaginas; i++) {
+        const btnNum = document.createElement('button');
+        btnNum.type = 'button';
+        btnNum.className = 'page-btn' + (i === currentPage ? ' active' : '');
+        btnNum.textContent = i;
+        btnNum.addEventListener('click', () => {
+          renderizarPagina(i);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        });
+        paginationBar.appendChild(btnNum);
+      }
+
+      const btnSiguiente = document.createElement('button');
+      btnSiguiente.type = 'button';
+      btnSiguiente.className = 'page-btn';
+      btnSiguiente.textContent = 'Siguiente →';
+      btnSiguiente.disabled = currentPage === totalPaginas;
+      btnSiguiente.addEventListener('click', () => {
+        renderizarPagina(currentPage + 1);
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+      });
+      paginationBar.appendChild(btnSiguiente);
+
+      const indicador = document.createElement('div');
+      indicador.className = 'page-indicator';
+      indicador.textContent = `Página ${currentPage} de ${totalPaginas} • ${totalItems} deportivos`;
+      paginationBar.appendChild(indicador);
+    }
+
+    async function cargarYRenderizarDeportivos(paginaDestino = 1) {
+      const texto = encodeURIComponent(document.getElementById('searchInput').value.trim());
+      const respuesta = await fetch(`/api/deportivos?q=${texto}`);
+      let lista = await respuesta.json();
+
+      if (!Array.isArray(lista)) lista = [];
+
+      if (deporteFiltro) {
+        const objetivo = quitarAcentos(deporteFiltro);
+        lista = lista.filter(dep => {
+          const serviciosTexto = Array.isArray(dep.servicios) ? dep.servicios.join(' ') : (dep.servicios || '');
+          const combinado = quitarAcentos(`${serviciosTexto} ${dep.descripcion || ''} ${dep.nombre || ''}`);
+          return combinado.includes(objetivo);
+        });
+      }
+
+      deportivosActuales = lista;
+      renderizarPagina(paginaDestino);
+
+      if (deportivoAbiertoId !== null) {
+        const actualizado = deportivosActuales.find(item => item.id === deportivoAbiertoId);
+        if (actualizado) abrirModalDetalle(actualizado);
+      }
+    }
+
+    async function eliminarDeportivo(deportivoId) {
+      if (!confirm('¿Seguro que quieres borrar este deportivo? Se eliminarán sus fotos y opiniones.')) {
+        return;
+      }
+
+      const res = await fetch(`/api/deportivos/${deportivoId}`, {
+        method: 'DELETE'
+      });
+
+      if (res.status === 401) {
+        window.location.href = '/formulario.html';
+        return;
+      }
+
+      const data = await res.json();
+      if (res.ok) {
+        cerrarModalDetalle();
+        await cargarYRenderizarDeportivos(1);
+      } else {
+        alert(data.error || 'No se pudo eliminar el deportivo.');
+      }
+    }
+
+    async function agregarOpinion(event, deportivoId) {
+      event.preventDefault();
+      const form = event.target;
+      const payload = {
+        calificacion: Number(form.calificacion.value),
+        comentario: form.comentario.value.trim()
+      };
+
+      const res = await fetch(`/api/deportivos/${deportivoId}/opiniones`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      if (res.status === 401) {
+        window.location.href = '/formulario.html';
+        return;
+      }
+
+      if (res.ok) {
+        form.reset();
+        cargarYRenderizarDeportivos(currentPage);
+      }
+    }
+
+    const modalRegistrar = document.getElementById('modalRegistrar');
+    const modalDetalle = document.getElementById('modalDetalle');
+    const btnOpenModal = document.getElementById('btnOpenModal');
+    const btnCloseModal = document.getElementById('btnCloseModal');
+    const btnCancelModal = document.getElementById('btnCancelModal');
+    const formDeportivo = document.getElementById('formDeportivo');
+    const fotoInput = document.getElementById('fotoSitio');
+    const fotoPreviewGrid = document.getElementById('fotoPreviewGrid');
+
+    function abrirModalRegistrar() {
+      modalRegistrar.classList.add('open');
+    }
+
+    function cerrarModalRegistrar() {
+      modalRegistrar.classList.remove('open');
+      formDeportivo.reset();
+      archivosFotosTemporales = [];
+      fotoPreviewGrid.innerHTML = '';
+    }
+
+    btnOpenModal.addEventListener('click', () => {
+      if (!usuarioActual) {
+        function abrirAvisoSesion(mensajePersonalizado) {
+      if (mensajePersonalizado) {
+        document.getElementById('textoRequiereSesion').textContent = mensajePersonalizado;
+      }
+      document.getElementById('modalRequiereSesion').classList.add('open');
+    }
+
+    document.getElementById('btnCerrarAuthPrompt').addEventListener('click', () => {
+      document.getElementById('modalRequiereSesion').classList.remove('open');
+    });
+
+    document.getElementById('modalRequiereSesion').addEventListener('click', (e) => {
+      if (e.target.id === 'modalRequiereSesion') {
+        document.getElementById('modalRequiereSesion').classList.remove('open');
+      }
+    });
+        window.location.href = '/formulario.html';
+        return;
+      }
+      abrirModalRegistrar();
+    });
+
+    btnCloseModal.addEventListener('click', cerrarModalRegistrar);
+    btnCancelModal.addEventListener('click', cerrarModalRegistrar);
+
+    modalRegistrar.addEventListener('click', (e) => {
+      if (e.target === modalRegistrar) cerrarModalRegistrar();
+    });
+
+    modalDetalle.addEventListener('click', (e) => {
+      if (e.target === modalDetalle) cerrarModalDetalle();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape') {
+        cerrarModalDetalle();
+        cerrarModalRegistrar();
+      }
+    });
+
+    fotoInput.addEventListener('change', (e) => {
+      fotoPreviewGrid.innerHTML = '';
+      archivosFotosTemporales = Array.from(e.target.files || []).slice(0, 6);
+
+      archivosFotosTemporales.forEach(archivo => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const img = document.createElement('img');
+          img.src = reader.result;
+          img.style.width = '84px';
+          img.style.height = '64px';
+          img.style.objectFit = 'cover';
+          img.style.borderRadius = '8px';
+          img.style.border = '1px solid #E2E8F0';
+          fotoPreviewGrid.appendChild(img);
+        };
+        reader.readAsDataURL(archivo);
+      });
+    });
+
+    formDeportivo.addEventListener('submit', async (e) => {
+      e.preventDefault();
+
+      const formData = new FormData();
+      formData.append('nombre', document.getElementById('nombreSitio').value.trim());
+      formData.append('direccion', document.getElementById('direccionSitio').value.trim());
+      formData.append('servicios', document.getElementById('serviciosSitio').value.trim());
+      formData.append('descripcion', document.getElementById('descripcionSitio').value.trim());
+      formData.append('horarios_info', document.getElementById('horariosSitio').value.trim());
+      formData.append('requisitos_info', document.getElementById('requisitosSitio').value.trim());
+      formData.append('telefono', document.getElementById('telefonoSitio').value.trim());
+
+      archivosFotosTemporales.forEach(archivo => {
+        formData.append('fotos', archivo);
+      });
+
+      const res = await fetch('/api/deportivos', {
+        method: 'POST',
+        body: formData
+      });
+
+      if (res.status === 401) {
+        window.location.href = '/formulario.html';
+        return;
+      }
+
+      if (res.ok) {
+        cerrarModalRegistrar();
+        cargarYRenderizarDeportivos(1);
+      }
+    });
+
+    document.getElementById('searchInput').addEventListener('input', () => cargarYRenderizarDeportivos(1));
+
+    (async () => {
+      await cargarEstadoUsuario();
+      await cargarYRenderizarDeportivos(1);
+    })();
+
+    async function eliminarDeportivo(deportivoId) {
+  if (!confirm('¿Seguro que quieres borrar este deportivo? Se eliminarán sus fotos y opiniones.')) {
+    return;
+  }
+
+  const res = await fetch(`/api/deportivos/${deportivoId}`, {
+    method: 'DELETE'
+  });
+
+  if (res.status === 401) {
+    window.location.href = '/formulario.html';
+    return;
+  }
+
+  const data = await res.json().catch(() => ({}));
+  if (res.ok) {
+    if (typeof cerrarModalDetalle === 'function') {
+      cerrarModalDetalle();
+    }
+    if (typeof cargarYRenderizarDeportivos === 'function') {
+      await cargarYRenderizarDeportivos(1);
+    } else {
+      location.reload();
+    }
+  } else {
+    alert(data.error || 'No se pudo eliminar el deportivo.');
+  }
+}
+  </script>
+  <script src="/static/js/sesion.js"></script>
+  
+</body>
+</html>

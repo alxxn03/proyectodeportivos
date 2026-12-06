@@ -1,0 +1,357 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Mi cuenta - Sport Finder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy: #0A3D62;
+      --green: #0B8A42;
+      --green-hover: #087035;
+      --green-soft: #E8F5EE;
+      --text-muted: #4A6572;
+      --border-light: #E2E8F0;
+      --bg-page: #F8FAFC;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--navy);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+
+    .auth-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: 24px;
+      width: 100%;
+      max-width: 460px;
+      padding: 28px;
+      box-shadow: 0 18px 42px rgba(10, 61, 98, 0.08);
+    }
+
+    .top-link {
+      display: inline-block;
+      color: var(--navy);
+      font-weight: 700;
+      font-size: 0.88rem;
+      text-decoration: none;
+      margin-bottom: 16px;
+    }
+
+    .tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      background: var(--bg-page);
+      padding: 4px;
+      border-radius: 12px;
+      margin-bottom: 20px;
+    }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 10px;
+      border-radius: 9px;
+      font-family: inherit;
+      font-weight: 700;
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .tab-btn.active {
+      background: #FFFFFF;
+      color: var(--navy);
+      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+    }
+
+    .form-group { margin-bottom: 14px; }
+
+    .form-group label {
+      display: block;
+      font-size: 0.84rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 11px 13px;
+      border: 1px solid #CBD5E1;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--navy);
+    }
+
+    .btn-submit {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 12px;
+      background: var(--navy);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      margin-top: 4px;
+    }
+
+    .btn-submit:hover { background: var(--navy-hover); }
+
+    .btn-logout {
+      width: 100%;
+      padding: 11px;
+      border: 1px solid #FECACA;
+      border-radius: 12px;
+      background: #FEF2F2;
+      color: #B91C1C;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.9rem;
+      cursor: pointer;
+      margin-top: 12px;
+    }
+
+    .msg-box {
+      display: none;
+      padding: 10px 12px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      margin-bottom: 14px;
+    }
+
+    .msg-box.ok { display: block; background: var(--navy-soft); color: var(--navy); }
+    .msg-box.err { display: block; background: #FEE2E2; color: #B91C1C; }
+
+    .profile-header {
+      text-align: center;
+      margin-bottom: 20px;
+    }
+
+    .avatar-preview {
+      width: 96px;
+      height: 96px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid var(--navy);
+      margin-bottom: 10px;
+      background: var(--bg-page);
+    }
+
+    .profile-email {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+
+  <div class="auth-card">
+    <a href="/index.html" class="top-link">← Volver al inicio</a>
+
+    <div id="msgBox" class="msg-box"></div>
+
+    <div id="guestView">
+      <div class="tabs">
+        <button type="button" class="tab-btn active" id="tabLogin">Iniciar sesión</button>
+        <button type="button" class="tab-btn" id="tabRegister">Crear cuenta</button>
+      </div>
+
+      <form id="loginForm">
+        <div class="form-group">
+          <label for="loginEmail">Correo electrónico</label>
+          <input type="email" id="loginEmail" required placeholder="tu@correo.com">
+        </div>
+        <div class="form-group">
+          <label for="loginPassword">Contraseña</label>
+          <input type="password" id="loginPassword" required placeholder="••••••••">
+        </div>
+        <button type="submit" class="btn-submit">Entrar a mi cuenta</button>
+      </form>
+
+      <form id="registerForm" class="hidden">
+        <div class="form-group">
+          <label for="regNombre">Nombre de usuario *</label>
+          <input type="text" id="regNombre" required placeholder="Ej. Alan Garcia">
+        </div>
+        <div class="form-group">
+          <label for="regEmail">Correo electrónico *</label>
+          <input type="email" id="regEmail" required placeholder="tu@correo.com">
+        </div>
+        <div class="form-group">
+          <label for="regPassword">Contraseña (mínimo 6 caracteres) *</label>
+          <input type="password" id="regPassword" minlength="6" required placeholder="••••••••">
+        </div>
+        <div class="form-group">
+          <label for="regFoto">Foto de perfil (opcional)</label>
+          <input type="file" id="regFoto" accept="image/*">
+        </div>
+        <button type="submit" class="btn-submit">Registrarme</button>
+      </form>
+    </div>
+
+  
+    <div id="profileView" class="hidden">
+      <div class="profile-header">
+        <img id="profileAvatar" class="avatar-preview" src="" alt="Foto de perfil">
+        <h2 id="profileTitle" style="font-size:1.35rem; font-weight:800;"></h2>
+        <p id="profileEmail" class="profile-email"></p>
+      </div>
+
+      <form id="editProfileForm">
+        <div class="form-group">
+          <label for="editNombre">Editar nombre de usuario</label>
+          <input type="text" id="editNombre" required>
+        </div>
+
+        <div class="form-group">
+          <label for="editFoto">Cambiar foto de perfil</label>
+          <input type="file" id="editFoto" accept="image/*">
+        </div>
+
+        <button type="submit" class="btn-submit">Guardar cambios de perfil</button>
+      </form>
+
+      <button type="button" id="btnLogout" class="btn-logout">Cerrar sesión</button>
+    </div>
+  </div>
+
+  <script>
+    const msgBox = document.getElementById('msgBox');
+    const guestView = document.getElementById('guestView');
+    const profileView = document.getElementById('profileView');
+
+    const tabLogin = document.getElementById('tabLogin');
+    const tabRegister = document.getElementById('tabRegister');
+    const loginForm = document.getElementById('loginForm');
+    const registerForm = document.getElementById('registerForm');
+
+    function mostrarMensaje(texto, esError = false) {
+      msgBox.textContent = texto;
+      msgBox.className = 'msg-box ' + (esError ? 'err' : 'ok');
+    }
+
+    tabLogin.addEventListener('click', () => {
+      tabLogin.classList.add('active');
+      tabRegister.classList.remove('active');
+      loginForm.classList.remove('hidden');
+      registerForm.classList.add('hidden');
+      msgBox.className = 'msg-box';
+    });
+
+    tabRegister.addEventListener('click', () => {
+      tabRegister.classList.add('active');
+      tabLogin.classList.remove('active');
+      registerForm.classList.remove('hidden');
+      loginForm.classList.add('hidden');
+      msgBox.className = 'msg-box';
+    });
+
+    async function verificarSesion() {
+      const res = await fetch('/api/sesion');
+      const data = await res.json();
+
+      if (data.autenticado) {
+        guestView.classList.add('hidden');
+        profileView.classList.remove('hidden');
+        document.getElementById('profileAvatar').src = data.foto_perfil;
+        document.getElementById('profileTitle').textContent = data.nombre;
+        document.getElementById('profileEmail').textContent = data.email;
+        document.getElementById('editNombre').value = data.nombre;
+      } else {
+        profileView.classList.add('hidden');
+        guestView.classList.remove('hidden');
+      }
+    }
+
+    document.getElementById('editFoto').addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        document.getElementById('profileAvatar').src = reader.result;
+      };
+      reader.readAsDataURL(file);
+    });
+
+    loginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const res = await fetch('/api/login', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          email: document.getElementById('loginEmail').value.trim(),
+          password: document.getElementById('loginPassword').value
+        })
+      });
+      const data = await res.json();
+      if (res.ok) {
+        mostrarMensaje(data.mensaje);
+        setTimeout(() => { window.location.href = '/index.html'; }, 700);
+      } else {
+        mostrarMensaje(data.error || 'Error al iniciar sesión', true);
+      }
+    });
+
+    registerForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData();
+      fd.append('nombre', document.getElementById('regNombre').value.trim());
+      fd.append('email', document.getElementById('regEmail').value.trim());
+      fd.append('password', document.getElementById('regPassword').value);
+      const foto = document.getElementById('regFoto').files[0];
+      if (foto) fd.append('foto_perfil', foto);
+
+      const res = await fetch('/api/register', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (res.ok) {
+        mostrarMensaje(data.mensaje);
+        setTimeout(() => { window.location.href = '/index.html'; }, 700);
+      } else {
+        mostrarMensaje(data.error || 'Error al crear cuenta', true);
+      }
+    });
+
+    document.getElementById('editProfileForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const fd = new FormData();
+      fd.append('nombre', document.getElementById('editNombre').value.trim());
+      const foto = document.getElementById('editFoto').files[0];
+      if (foto) fd.append('foto_perfil', foto);
+
+      const res = await fetch('/api/perfil', { method: 'POST', body: fd });
+      const data = await res.json();
+      if (res.ok) {
+        mostrarMensaje(data.mensaje);
+        verificarSesion();
+      } else {
+        mostrarMensaje(data.error || 'No se pudo actualizar', true);
+      }
+    });
+
+    document.getElementById('btnLogout').addEventListener('click', async () => {
+      await fetch('/api/logout', { method: 'POST' });
+      window.location.href = '/formulario.html';
+    });
+
+    verificarSesion();
+  </script>
+</body>
+</html>

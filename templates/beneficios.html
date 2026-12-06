@@ -1,0 +1,578 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cómo te ayuda el deporte | Actívate</title>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+    :root {
+      --navy: #0A3D62;
+      --green: #0B8A42;
+      --green-hover: #087035;
+      --blue: #1565C0;
+      --blue-hover: #0f4f99;
+      --text-muted: #4A6572;
+      --border-light: #E2E8F0;
+      --bg-page: #F8FAFC;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: #FFFFFF;
+      color: var(--navy);
+      display: flex;
+      align-items: flex-start;
+      min-height: 100vh;
+    }
+
+  
+    .sidebar {
+      width: 260px;
+      background-color: #FFFFFF;
+      border-right: 1px solid var(--border-light);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 8px 28px 8px;
+    }
+
+    .brand-text h1 {
+      font-size: 1.4rem;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-text span {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--green);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .nav-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      text-decoration: none;
+      color: var(--navy);
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: all 0.2s ease;
+    }
+
+    .nav-item:hover {
+      background-color: #F1F5F9;
+    }
+
+    .nav-item.active {
+      background: #EAF5ED;
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .main-content {
+      flex: 1 1 0;
+      width: calc(100% - 260px);
+      min-width: 0;
+      max-width: none;
+      margin: 0;
+      padding: 32px 36px;
+      display: flex;
+      flex-direction: column;
+      justify-content: flex-start;
+      gap: 54px;
+    }
+
+    .main-content > section,
+    .main-content > footer {
+      width: 100%;
+      min-width: 0;
+      flex: 0 0 auto;
+    }
+
+    .hero {
+      min-height: 360px;
+      padding: 64px 7%;
+      display: flex;
+      align-items: center;
+      border-radius: 20px;
+      color: white;
+      background: linear-gradient(90deg, rgba(10,45,29,.91), rgba(10,45,29,.18)),
+        url("https://images.unsplash.com/photo-1530549387789-4c1017266635?w=1600") center/cover;
+    }
+
+    .hero-text { max-width: 650px; }
+    .etiqueta, .subtitulo { color: #0B8A42; font-size: 12px; font-weight: 800; letter-spacing: 1.5px; }
+    .hero .etiqueta { color: #c8f0d5; }
+    .hero h1 { max-width: 620px; margin: 14px 0; color: white; font-size: clamp(30px, 4vw, 48px); line-height: 1.15; }
+    .hero p { max-width: 570px; color: #f1f5f2; font-size: 15px; line-height: 1.8; }
+
+    .btn {
+      display: inline-block;
+      margin-top: 20px;
+      padding: 12px 21px;
+      border-radius: 9px;
+      background: #0B8A42;
+      color: white;
+      text-decoration: none;
+      font-weight: 700;
+      font-size: 14px;
+    }
+
+    .btn:hover { background: #087035; }
+
+    .seccion, .prevencion { padding: 0; }
+    .encabezado { max-width: 700px; margin: 0 auto 30px; text-align: center; }
+    .encabezado h2 { margin: 9px 0; font-size: clamp(24px, 3vw, 32px); color: var(--navy); }
+    .encabezado p { color: var(--text-muted); font-size: 14px; line-height: 1.75; }
+
+    .grid-beneficios, .grid-historias {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .tarjeta, .historia {
+      min-width: 0;
+      overflow: hidden;
+      border: 1px solid var(--border-light);
+      border-radius: 15px;
+      background: white;
+      box-shadow: 0 5px 18px rgba(10,61,98,.06);
+    }
+
+    .tarjeta img, .historia img {
+      display: block;
+      width: 100%;
+      height: 175px;
+      object-fit: cover;
+    }
+
+    .contenido, .historia-contenido { padding: 18px; }
+    .numero { color: var(--green); font-size: 12px; font-weight: 800; }
+    .contenido h3, .historia h3 { margin: 7px 0; font-size: 17px; color: var(--navy); }
+    .contenido p, .historia p { color: var(--text-muted); font-size: 13px; line-height: 1.7; }
+
+    .mensaje, .ayuda {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      min-height: 300px;
+      overflow: hidden;
+      border-radius: 18px;
+      background: #F1F7F3;
+    }
+
+    .mensaje-imagen, .ayuda-imagen { min-height: 300px; background-position: center; background-size: cover; }
+    .mensaje-imagen { background-image: url("https://images.unsplash.com/photo-1517836357463-d25dfeac3438?w=1000"); }
+    .ayuda-imagen { background-image: url("https://static.vecteezy.com/system/resources/previews/005/476/429/non_2x/green-icon-heart-shape-and-leaf-can-be-used-for-eco-vegan-herbal-healthcare-or-nature-care-concept-organic-logo-design-vector.jpg"); }
+
+    .mensaje-texto, .ayuda-texto {
+      padding: 38px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .mensaje-texto h2, .ayuda-texto h2 { margin: 10px 0; font-size: clamp(22px, 2.5vw, 30px); }
+    .mensaje-texto p, .ayuda-texto p { margin-top: 8px; color: var(--text-muted); font-size: 14px; line-height: 1.8; }
+
+    .prevencion-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 18px;
+    }
+
+    .prevencion-item {
+      padding: 24px;
+      border-radius: 14px;
+      background: #F1F7F3;
+      border-bottom: 4px solid var(--green);
+    }
+
+    .prevencion-item span { color: var(--green); font-size: 27px; font-weight: 800; }
+    .prevencion-item h3 { margin: 10px 0; font-size: 17px; }
+    .prevencion-item p, .nota { color: var(--text-muted); font-size: 13px; line-height: 1.7; }
+    .nota { margin-top: 20px; text-align: center; }
+
+    .reflexion {
+      padding: 48px 8%;
+      text-align: center;
+      border-radius: 18px;
+      color: white;
+      background: #267B46;
+    }
+
+    .reflexion .subtitulo { color: #C8F0D5; }
+    .reflexion h2 { margin: 12px 0; color: white; font-size: clamp(26px, 3vw, 36px); }
+    .reflexion p { max-width: 680px; margin: auto; color: #EDF7F0; font-size: 14px; line-height: 1.8; }
+    .btn-blanco { background: white; color: #267B46; }
+    .telefono { margin-top: 12px; color: var(--green); font-size: 21px; font-weight: 800; }
+    .ayuda-texto small { margin-top: 8px; color: var(--text-muted); font-size: 12px; }
+
+    @media (max-width: 1100px) {
+      .grid-beneficios, .grid-historias { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .main-content { padding: 25px; }
+    }
+
+    @media (max-width: 768px) {
+      body { flex-direction: column; }
+      .sidebar { width: 100%; height: auto; position: relative; border-right: 0; border-bottom: 1px solid var(--border-light); }
+      .nav-menu { flex-direction: row; overflow-x: auto; }
+      .nav-item { white-space: nowrap; }
+      .main-content { width: 100%; padding: 22px 16px; gap: 38px; }
+      .hero { min-height: 330px; padding: 35px 25px; }
+      .mensaje, .ayuda { grid-template-columns: 1fr; }
+      .mensaje-imagen, .ayuda-imagen { min-height: 220px; }
+      .prevencion-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 520px) {
+      .grid-beneficios, .grid-historias { grid-template-columns: 1fr; }
+      .tarjeta img, .historia img { height: 200px; }
+      .mensaje-texto, .ayuda-texto { padding: 28px 22px; }
+    }
+    </style>
+</head>
+<body>
+    
+  <aside class="sidebar">
+    <div class="brand-row">
+      <a href="/formulario.html" id="userNavBtn" title="Iniciar sesión / Mi perfil" style="text-decoration:none; display:inline-flex; align-items:center;">
+        <svg width="38" height="38" viewBox="0 0 48 48" fill="none">
+          <circle cx="31" cy="9" r="4.5" fill="#0B8A42"/>
+          <path d="M16 19.5L23.5 16L29.5 19.5L36.5 16.5" stroke="#0B8A42" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M25.5 17.5L21.5 27.5L13 31.5" stroke="#0B8A42" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M22.5 26.5L29.5 31.5L27.5 40.5" stroke="#0B8A42" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+      <div class="brand-text">
+        <h1>Sport Finder</h1>
+        <span>Da un paso hacia una vida mejor</span>
+      </div>
+    </div>
+
+    <nav class="nav-menu">
+      <a href="/index.html" class="nav-item">Inicio</a>
+      <a href="/deportivos.html" class="nav-item">Mapa</a>
+      <a href="/deportes.html" class="nav-item">Deportes</a>
+      <a href="/beneficios.html" class="nav-item active">Como te ayuda el deporte</a>
+      <a href="/comunidad.html" class="nav-item">Comunidad y eventos</a>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+
+    <section class="hero">
+      <div class="hero-text">
+        <span class="etiqueta">UN NUEVO COMIENZO</span>
+        <h1>¿Cómo puede cambiar tu vida el deporte?</h1>
+        <p>
+          No tienes que ser un atleta ni tener experiencia.
+          A veces, encontrar una actividad que disfrutes
+          puede ser el comienzo de algo diferente.
+        </p>
+        <a href="#beneficios" class="btn">Descubre sus beneficios</a>
+      </div>
+    </section>
+
+    <section class="seccion" id="beneficios">
+      <div class="encabezado">
+        <span class="subtitulo">MÁS QUE EJERCICIO</span>
+        <h2>Los beneficios del deporte</h2>
+        <p>
+          Practicar deporte puede mejorar diferentes aspectos
+          de tu vida, tanto físicos como emocionales.
+        </p>
+      </div>
+
+      <div class="grid-beneficios">
+        <article class="tarjeta">
+          <img src="https://images.unsplash.com/photo-1538805060514-97d9cc17730c?w=700" alt="Persona corriendo">
+          <div class="contenido">
+            <span class="numero">01</span>
+            <h3>Salud física</h3>
+            <p>
+              Mejora tu resistencia, fortalece tus músculos
+              y ayuda a cuidar tu corazón.
+            </p>
+          </div>
+        </article>
+
+        <article class="tarjeta">
+          <img src="https://images.unsplash.com/photo-1470252649378-9c29740c9fa8?w=700" alt="Paisaje natural">
+          <div class="contenido">
+            <span class="numero">02</span>
+            <h3>Bienestar emocional</h3>
+            <p>
+              La actividad física puede ayudarte a manejar
+              el estrés, mejorar tu ánimo y desarrollar confianza.
+            </p>
+          </div>
+        </article>
+
+        <article class="tarjeta">
+          <img src="https://images.unsplash.com/photo-1546519638-68e109498ffc?w=700" alt="Personas jugando básquetbol">
+          <div class="contenido">
+            <span class="numero">03</span>
+            <h3>Nuevas amistades</h3>
+            <p>
+              Convive con gente nueva, conoce nuevas personas
+              y encuentra un espacio donde pertenecer.
+            </p>
+          </div>
+        </article>
+
+        <article class="tarjeta">
+          <img src="https://images.unsplash.com/photo-1533561052604-c3beb6d55b8d?w=700" alt="Persona entrenando">
+          <div class="contenido">
+            <span class="numero">04</span>
+            <h3>Disciplina y metas</h3>
+            <p>
+              Aprende a establecer objetivos, desarrollar
+              hábitos y reconocer tus propios avances.
+            </p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="mensaje">
+      <div class="mensaje-imagen"></div>
+      <div class="mensaje-texto">
+        <span class="subtitulo">TODOS TENEMOS UN COMIENZO</span>
+        <h2>No necesitas ser un experto para comenzar.</h2>
+        <p>
+          No importa si nunca has practicado un deporte,
+          si llevas tiempo sin hacer ejercicio o si no sabes
+          por dónde empezar.
+        </p>
+        <p>
+          Cada persona tiene su propio ritmo.
+          Lo importante es encontrar una actividad que disfrutes
+          y dar el primer paso.
+        </p>
+      </div>
+    </section>
+
+    <section class="prevencion">
+      <div class="encabezado">
+        <span class="subtitulo">ELIGE UN CAMINO DIFERENTE</span>
+        <h2>El deporte también puede ser una alternativa</h2>
+        <p>
+          El deporte puede ayudarte a construir hábitos positivos
+          y encontrar espacios saludables para aprovechar tu tiempo.
+        </p>
+      </div>
+
+      <div class="prevencion-grid">
+        <div class="prevencion-item">
+          <span>01</span>
+          <h3>Ocupa tu tiempo en algo positivo</h3>
+          <p>
+            Encuentra actividades que te motiven y te permitan
+            descubrir nuevas habilidades.
+          </p>
+        </div>
+
+        <div class="prevencion-item">
+          <span>02</span>
+          <h3>Construye un entorno saludable</h3>
+          <p>
+            Rodéate de gente que comparta tus intereses
+            y te impulse a crecer.
+          </p>
+        </div>
+
+        <div class="prevencion-item">
+          <span>03</span>
+          <h3>Descubre nuevas oportunidades</h3>
+          <p>
+            Conoce otros deportes, participa en actividades
+            y encuentra nuevas metas.
+          </p>
+        </div>
+      </div>
+
+      <p class="nota">
+        El deporte no sustituye la atención profesional,
+        pero puede ser un apoyo importante en tu bienestar.
+      </p>
+    </section>
+
+    <section class="seccion historias">
+      <div class="encabezado">
+        <span class="subtitulo">HISTORIAS QUE INSPIRAN</span>
+        <h2>Grandes deportistas, grandes historias</h2>
+        <p>
+          Detrás de cada logro existe una historia de esfuerzo,
+          dificultades y perseverancia.
+        </p>
+      </div>
+
+      <div class="grid-historias">
+        <article class="historia">
+          <img src="https://zonales.com/wp-content/uploads/2024/06/Diego-Maradona-ante-Inglaterra-en-el-Mundial-86.jpg" alt="Futbol">
+          <div class="historia-contenido">
+            <h3>Diego Armando Maradona</h3>
+            <p>
+              Desde niño enfrento dificultades economicas,
+              asi como tambien desde pequeño demostro tener mucho talento para el futbol,
+              a pesar de alcanzar la fama y tener la vida resuelta,
+              sufrio problemas de adicciones que afectaron su carrera 
+              y su vida personal, aunque atraveso momentos dificiles
+              logro convertirse en una leyenda del futbol 
+              y del deporte en general.
+            </p>
+          </div>
+        </article>
+
+        <article class="historia">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRDkHKrf5eNLzFLPRIwJqzSrXiSbTIN-_20TlJJBbb9DQ&s=10" alt="Fútbol">
+          <div class="historia-contenido">
+            <h3>Cristiano Ronaldo</h3>
+            <p>
+              Su carrera es un ejemplo de disciplina,
+              constancia y dedicación dentro del deporte,
+              A pesar de crecer en una familia humilde 
+              en portugal, enfrento dificultades economicas
+              y tuvo que alejarse de su familia desde muy joven
+              para perseguir su sueño de ser futbolista,
+              con disciplina y esfuerzo logro convertirse 
+              en uno de los 5 mejores jugadores de la historia del futbol.
+            </p>
+          </div>
+        </article>
+
+        <article class="historia">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSepBT4MdAx9Qhli86REeJqDodi4PWgYP-YQWrZ3m65kYQ7Dt79LGBqLSfb&s=10" alt="Boxeo">
+          <div class="historia-contenido">
+            <h3>Muhammad Ali</h3>
+            <p>
+              A pesar de sufrir discriminacion racial,
+              criticas y obstaculos que frenaron su carrera,
+              nunca abandono sus ideales ni su pasion por el boxeo,
+              gracias a su disciplina y perseverancia logro convertirse
+              en campeon mundial y en una de las mayores leyendas del deporte.
+            </p>
+          </div>
+        </article>
+
+        <article class="historia">
+          <img src="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRI1gBqy9SgFzWNVJVk5E0lgTLG4RDtP0XZInQYVPxU3TFlu2r_Sbk4d53N&s=10" alt="Gimnasia">
+          <div class="historia-contenido">
+            <h3>Simone Biles</h3>
+            <p>
+              A pesar de enfrentar una infancia difícil y diversos problemas personales
+              nunca abandonó su pasión por la gimnasia,
+              logró superar sus obstáculos y convertirse
+              en una de las mejores gimnastas del mundo,
+              su historia también destaca la importancia
+              de cuidar la salud mental y reconocer
+              nuestros propios límites.
+            </p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="reflexion">
+      <span class="subtitulo">UN PASO A LA VEZ</span>
+      <h2>Tu futuro no está escrito.</h2>
+      <p>
+        Roma no se hizo en un dia.
+        No necesitas ser el mejor para comenzar.
+        Tu valor no depende de tus errores.
+        Siempre puedes encontrar una nueva oportunidad.
+      </p>
+      <a href="/deportes.html" class="btn btn-blanco">Encuentra un deporte para ti</a>
+    </section>
+
+    <section class="ayuda">
+      <div class="ayuda-texto">
+        <span class="subtitulo">¿Quieres hablar con alguien?</span>
+        <h2>NO ESTAS SOLO</h2>
+        <p>
+          Si estas pasando por un momento dificil,
+          no tienes que enfrentarlo por tu cuenta.
+          Hablar con alguien puede ser el primer paso.
+        </p>
+        <a href="https://www.gob.mx/lineadelavida" class="btn" target="_blank">Contactar Linea de la Vida</a>
+        <span class="telefono">800 911 2000</span>
+        <small>
+          Orientación gratuita y confidencial en México,
+          disponible las 24 horas.
+        </small>
+      </div>
+      <div class="ayuda-imagen"></div>
+    </section>
+
+  </main>
+
+  <script>
+    async function cargarEstadoUsuarioGlobal() {
+  const btn = document.getElementById('userNavBtn');
+  if (!btn) return;
+
+  btn.href = '/formulario.html';
+
+  try {
+    const res = await fetch('/api/sesion', { cache: 'no-store' });
+    if (!res.ok) return;
+    const data = await res.json();
+
+    if (data.autenticado && data.foto_perfil) {
+      const nombreSeguro = String(data.nombre || 'Mi perfil')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+
+      const fotoSegura = String(data.foto_perfil)
+        .replace(/&/g, '&amp;')
+        .replace(/"/g, '&quot;');
+
+      btn.title = `Perfil de ${nombreSeguro}`;
+      btn.innerHTML = `
+        <img src="${fotoSegura}" alt="${nombreSeguro}"
+             style="width:40px; height:40px; border-radius:50%; object-fit:cover; border:2.5px solid #0B8A42; display:block;">
+      `;
+    }
+  } catch {
+    
+  }
+}
+
+document.addEventListener('DOMContentLoaded', cargarEstadoUsuarioGlobal);
+  </script>
+  <script src="/static/js/sesion.js"></script>
+</body>
+</html>
