@@ -1,0 +1,801 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Sport Finder - Mi Rutina</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+  <style>
+    :root {
+      --navy: #0A3D62;
+      --green: #0B8A42;
+      --green-hover: #087035;
+      --blue: #1565C0;
+      --blue-hover: #0f4f99;
+      --card-green: #EAF7EE;
+      --card-blue: #EBF5FB;
+      --text-muted: #4A6572;
+      --border-light: #E2E8F0;
+      --bg-page: #F8FAFC;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Plus Jakarta Sans', -apple-system, BlinkMacSystemFont, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--navy);
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 260px;
+      background-color: #FFFFFF;
+      border-right: 1px solid var(--border-light);
+      padding: 24px 16px;
+      display: flex;
+      flex-direction: column;
+      flex-shrink: 0;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 0 8px 28px 8px;
+    }
+
+    .brand-text h1 {
+      font-size: 1.45rem;
+      font-weight: 800;
+      color: var(--navy);
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+
+    .brand-text span {
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--green);
+      display: block;
+      margin-top: 2px;
+    }
+
+    .nav-menu {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .nav-item {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      text-decoration: none;
+      color: var(--navy);
+      font-weight: 600;
+      font-size: 0.92rem;
+      transition: all 0.2s ease;
+    }
+
+    .nav-item:hover:not(.active) {
+      background-color: #F1F5F9;
+    }
+
+    .nav-item.active {
+      background-color: var(--card-green);
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .main-content {
+      flex: 1;
+      padding: 28px 36px;
+      max-width: 1280px;
+      margin: 0 auto;
+    }
+
+    .page-header {
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: 20px;
+      padding: 24px 28px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+
+    .page-header h2 {
+      font-size: 1.85rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .page-header p {
+      color: var(--text-muted);
+      font-size: 0.95rem;
+      margin-top: 4px;
+    }
+
+    .stat-pill {
+      background-color: var(--card-green);
+      color: var(--green);
+      padding: 12px 18px;
+      border-radius: 14px;
+      font-weight: 700;
+      font-size: 0.92rem;
+    }
+
+    .section-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 30px 0 18px 0;
+    }
+
+    .section-pill {
+      width: 28px;
+      height: 6px;
+      background-color: var(--green);
+      border-radius: 99px;
+    }
+
+    .section-header h3 {
+      font-size: 1.3rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .panel-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: 18px;
+      padding: 24px;
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 18px;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .form-group label {
+      font-weight: 700;
+      font-size: 0.9rem;
+      color: var(--navy);
+    }
+
+    .form-group input,
+    .form-group select {
+      padding: 11px 14px;
+      border: 1px solid var(--border-light);
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.92rem;
+      color: var(--navy);
+      background: #FFFFFF;
+    }
+
+    .chips-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip-btn {
+      border: 1px solid var(--border-light);
+      background: #F8FAFC;
+      color: var(--navy);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-family: inherit;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.18s ease;
+    }
+
+    .chip-btn.selected {
+      background: var(--card-green);
+      border-color: var(--green);
+      color: var(--green);
+      font-weight: 700;
+    }
+
+    .btn-primary {
+      background-color: var(--green);
+      color: #FFFFFF;
+      border: none;
+      padding: 13px 24px;
+      border-radius: 50px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.95rem;
+      cursor: pointer;
+      transition: background-color 0.2s ease, transform 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      background-color: var(--green-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-secondary {
+      background-color: var(--card-blue);
+      color: var(--blue);
+      border: none;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.84rem;
+      text-decoration: none;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      cursor: pointer;
+    }
+
+    .btn-cumplido {
+      background-color: var(--green);
+      color: #FFFFFF;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .btn-falte {
+      background-color: #FEF3C7;
+      color: #92400E;
+      border: none;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.84rem;
+      cursor: pointer;
+    }
+
+    .agenda-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 18px;
+    }
+
+    .sesion-card {
+      background: #FFFFFF;
+      border: 1px solid var(--border-light);
+      border-radius: 18px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .sesion-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .dia-badge {
+      background: var(--card-blue);
+      color: var(--blue);
+      font-weight: 800;
+      font-size: 0.82rem;
+      padding: 5px 12px;
+      border-radius: 999px;
+    }
+
+    .estado-badge {
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: #F1F5F9;
+      color: var(--text-muted);
+    }
+
+    .estado-badge.cumplido {
+      background: var(--card-green);
+      color: var(--green);
+    }
+
+    .estado-badge.faltado {
+      background: #FEF3C7;
+      color: #92400E;
+    }
+
+    .sesion-card h4 {
+      font-size: 1.05rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .sesion-meta {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    .sesion-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: auto;
+      padding-top: 8px;
+    }
+
+    .sugerencia-box {
+      margin-top: 16px;
+      padding: 16px 20px;
+      border-radius: 14px;
+      background: var(--card-blue);
+      border-left: 4px solid var(--blue);
+      color: var(--navy);
+      font-size: 0.9rem;
+      font-weight: 600;
+      display: none;
+    }
+
+    .two-col-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    .habitos-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 16px;
+    }
+
+    .habito-card {
+      border-radius: 16px;
+      padding: 20px;
+      background: var(--card-green);
+    }
+
+    .habito-card:nth-child(even) {
+      background: var(--card-blue);
+    }
+
+    .habito-card h4 {
+      font-size: 0.98rem;
+      font-weight: 800;
+      margin-bottom: 8px;
+      color: var(--navy);
+    }
+
+    .habito-card p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      line-height: 1.45;
+    }
+
+    @media (max-width: 1100px) {
+      .agenda-grid, .habitos-grid {
+        grid-template-columns: repeat(2, 1fr);
+      }
+      .form-grid, .two-col-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 768px) {
+      body {
+        flex-direction: column;
+      }
+      .sidebar {
+        width: 100%;
+        height: auto;
+        position: relative;
+        border-right: none;
+        border-bottom: 1px solid var(--border-light);
+        padding: 16px;
+      }
+      .nav-menu {
+        flex-direction: row;
+        overflow-x: auto;
+      }
+      .nav-item {
+        white-space: nowrap;
+      }
+      .main-content {
+        padding: 20px 16px;
+      }
+      .agenda-grid, .habitos-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <aside class="sidebar">
+    <div class="brand-row">
+      <a href="/formulario.html" id="userNavBtn" title="Cuenta y registro" style="text-decoration:none; display:inline-flex; align-items:center;">
+        <svg width="42" height="30" viewBox="0 0 48 48" fill="none">
+          <circle cx="31" cy="9" r="4.5" fill="#0B8A42"/>
+          <path d="M16 19.5L23.5 16L29.5 19.5L36.5 16.5" stroke="#0B8A42" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M25.5 17.5L21.5 27.5L13 31.5" stroke="#0B8A42" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M22.5 26.5L29.5 31.5L27.5 40.5" stroke="#0B8A42" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
+      <div class="brand-text">
+        <h1>Sport Finder</h1>
+        <span>Da un paso hacia una vida mejor</span>
+      </div>
+    </div>
+
+    <nav class="nav-menu">
+      <a href="/index.html" class="nav-item">Inicio</a>
+      <a href="/deportivos.html" class="nav-item">Mapa</a>
+      <a href="/deportes.html" class="nav-item">Deportes</a>
+      <a href="/beneficios.html" class="nav-item">Como te ayuda el deporte</a>
+      <a href="/comunidad.html" class="nav-item">Comunidad y eventos</a>
+      <a href="/rutina.html" class="nav-item active">Mi Rutina</a>
+    </nav>
+  </aside>
+
+  <main class="main-content">
+    <header class="page-header">
+      <div>
+        <h2>Armador de Rutina Semanal</h2>
+        <p>Arma tu semana con deportivos y eventos reales cerca de ti, mide tu avance y acompaña tus hábitos.</p>
+      </div>
+      <div class="stat-pill" id="resumenHorasMes">Este mes: 0 hrs activas</div>
+    </header>
+
+    <div class="section-header">
+      <span class="section-pill"></span>
+      <h3>1. Responde tus preferencias para armar tu semana</h3>
+    </div>
+
+    <section class="panel-card">
+      <form id="formArmadorRutina" class="form-grid">
+        <div class="form-group">
+          <label for="objetivo">Objetivo principal</label>
+          <select id="objetivo" name="objetivo">
+            <option value="Mantenerme activo">Mantenerme activo y con energía</option>
+            <option value="Bajar de peso y cardio">Bajar de peso y mejorar condición</option>
+            <option value="Socializar y jugar en equipo">Socializar y jugar en equipo</option>
+            <option value="Reducir estrés">Reducir estrés y despejarme</option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label for="horario">Horario habitual y cercanía máxima (km)</label>
+          <div style="display:flex; gap:10px;">
+            <input type="time" id="horario" name="horario" value="18:00" style="flex:1;">
+            <input type="number" id="cercania" name="cercania" min="1" max="30" step="0.5" value="5" style="width:110px;" title="Cercanía en km">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Días disponibles</label>
+          <div class="chips-group" id="diasChips">
+            <button type="button" class="chip-btn selected" data-value="Lunes">Lunes</button>
+            <button type="button" class="chip-btn" data-value="Martes">Martes</button>
+            <button type="button" class="chip-btn selected" data-value="Miércoles">Miércoles</button>
+            <button type="button" class="chip-btn" data-value="Jueves">Jueves</button>
+            <button type="button" class="chip-btn selected" data-value="Viernes">Viernes</button>
+            <button type="button" class="chip-btn" data-value="Sábado">Sábado</button>
+            <button type="button" class="chip-btn" data-value="Domingo">Domingo</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Deportes que te gustan</label>
+          <div class="chips-group" id="deportesChips">
+            <button type="button" class="chip-btn selected" data-value="Fútbol">Fútbol</button>
+            <button type="button" class="chip-btn" data-value="Básquetbol">Básquetbol</button>
+            <button type="button" class="chip-btn" data-value="Running">Running</button>
+            <button type="button" class="chip-btn" data-value="Natación">Natación</button>
+            <button type="button" class="chip-btn" data-value="Gimnasio">Gimnasio</button>
+            <button type="button" class="chip-btn" data-value="Voleibol">Voleibol</button>
+          </div>
+        </div>
+
+        <div class="form-group" style="grid-column: 1 / -1; flex-direction: row; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 12px; margin-top: 6px;">
+          <span id="estadoArmador" style="font-size:0.88rem; color:var(--text-muted);"></span>
+          <button type="submit" class="btn-primary">Generar mi agenda semanal</button>
+        </div>
+      </form>
+    </section>
+
+    <div class="section-header">
+      <span class="section-pill"></span>
+      <h3>2. Agenda semanal visual</h3>
+    </div>
+
+    <section class="agenda-grid" id="agendaSemanal">
+      <div class="panel-card" style="grid-column: 1 / -1;">
+        <p style="color:var(--text-muted);">Completa el cuestionario de arriba para generar tu semana con deportivos y eventos reales.</p>
+      </div>
+    </section>
+
+    <div class="sugerencia-box" id="cajaSugerenciaCambio"></div>
+    <div class="section-header">
+      <span class="section-pill"></span>
+      <h3>3. Historial de avance y recordatorios</h3>
+    </div>
+
+    <section class="two-col-grid">
+      <div class="panel-card">
+        <h4 style="font-size:1.05rem; font-weight:800; margin-bottom:12px;">Historial reciente</h4>
+        <div id="historialAvance" style="display:flex; flex-direction:column; gap:10px; font-size:0.88rem; color:var(--text-muted);">
+          Aún no hay sesiones registradas.
+        </div>
+      </div>
+
+      <div class="panel-card">
+        <h4 style="font-size:1.05rem; font-weight:800; margin-bottom:12px;">Recordatorios y acompañante</h4>
+        <div class="form-grid" style="grid-template-columns: 1fr;">
+          <div class="form-group">
+            <label for="canalRecordatorio">Canal de recordatorio</label>
+            <select id="canalRecordatorio">
+              <option value="notificacion">Notificación en el navegador</option>
+              <option value="correo">Correo electrónico</option>
+              <option value="whatsapp">WhatsApp</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label for="telefonoAcompanante">Teléfono de acompañante (opcional, con clave de país)</label>
+            <input type="tel" id="telefonoAcompanante" placeholder="Ej. 525512345678">
+          </div>
+          <div style="display:flex; flex-wrap:wrap; gap:10px; margin-top:4px;">
+            <button type="button" class="btn-secondary" id="btnProbarRecordatorio">Probar recordatorio</button>
+            <button type="button" class="btn-cumplido" id="btnAvisarAcompanante">Avisar a acompañante</button>
+          </div>
+        </div>
+      </div>
+    </section>
+    <div class="section-header">
+      <span class="section-pill"></span>
+      <h3>4. Hábitos que acompañan</h3>
+    </div>
+
+    <section class="habitos-grid">
+      <div class="habito-card">
+        <h4>Sueño reparador</h4>
+        <p>Procura dormir entre 7 y 8 horas y evita entrenar de forma muy intensa justo antes de acostarte.</p>
+      </div>
+      <div class="habito-card">
+        <h4>Alimentación básica</h4>
+        <p>Come algo ligero con carbohidratos complejos y fruta 60–90 minutos antes de moverte, e hidrátate bien.</p>
+      </div>
+      <div class="habito-card">
+        <h4>Límites de alcohol</h4>
+        <p>Evita el alcohol en días de entrenamiento o partido: afecta tu hidratación, reflejos y recuperación muscular.</p>
+      </div>
+      <div class="habito-card">
+        <h4>Menos pantallas</h4>
+        <p>Deja el teléfono a un lado 30 minutos antes de dormir y durante tu sesión para mantener el foco.</p>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    let sesionesActuales = [];
+
+    function activarChips(contenedorId) {
+      const contenedor = document.getElementById(contenedorId);
+      contenedor.querySelectorAll('.chip-btn').forEach(btn => {
+        btn.addEventListener('click', () => btn.classList.toggle('selected'));
+      });
+    }
+
+    function obtenerSeleccionChips(contenedorId) {
+      return Array.from(document.querySelectorAll(`#${contenedorId} .chip-btn.selected`))
+        .map(btn => btn.dataset.value);
+    }
+
+    function escaparHtml(texto) {
+      return String(texto || '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function renderizarAgenda(sesiones) {
+      const contenedor = document.getElementById('agendaSemanal');
+      if (!sesiones || !sesiones.length) {
+        contenedor.innerHTML = `
+          <div class="panel-card" style="grid-column: 1 / -1;">
+            <p style="color:var(--text-muted);">No hay sesiones generadas todavía. Usa el formulario de arriba para crear tu semana.</p>
+          </div>
+        `;
+        return;
+      }
+
+      contenedor.innerHTML = sesiones.map(s => {
+        const mapsUrl = `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${s.lugar_nombre} ${s.direccion}`)}`;
+        const estadoClase = s.estado === 'cumplido' ? 'cumplido' : (s.estado === 'faltado' ? 'faltado' : '');
+        const estadoTexto = s.estado === 'cumplido' ? 'Cumplido' : (s.estado === 'faltado' ? 'Falté' : 'Pendiente');
+
+        return `
+          <article class="sesion-card">
+            <div class="sesion-top">
+              <span class="dia-badge">${escaparHtml(s.dia_semana)} · ${escaparHtml(s.hora)}</span>
+              <span class="estado-badge ${estadoClase}">${estadoTexto}</span>
+            </div>
+            <h4>${escaparHtml(s.deporte)}</h4>
+            <p class="sesion-meta">
+              <strong>Lugar:</strong> ${escaparHtml(s.lugar_nombre)}<br>
+              <strong>Dirección:</strong> ${escaparHtml(s.direccion)}
+            </p>
+            <div class="sesion-actions">
+              <a href="${mapsUrl}" target="_blank" rel="noopener" class="btn-secondary">Cómo llegar</a>
+              <button type="button" class="btn-cumplido" onclick="marcarSesion(${s.id}, 'cumplido')">Cumplido</button>
+              <button type="button" class="btn-falte" onclick="marcarSesion(${s.id}, 'faltado')">Falté</button>
+            </div>
+          </article>
+        `;
+      }).join('');
+    }
+
+    function renderizarHistorial(sesiones) {
+      const contenedor = document.getElementById('historialAvance');
+      const marcadas = (sesiones || []).filter(s => s.estado === 'cumplido' || s.estado === 'faltado');
+      if (!marcadas.length) {
+        contenedor.innerHTML = 'Aún no has marcado sesiones como cumplidas o faltadas.';
+        return;
+      }
+
+      contenedor.innerHTML = marcadas.map(s => {
+        const etiqueta = s.estado === 'cumplido' ? '✔ Cumplido' : '↺ Faltó (alternativa disponible)';
+        return `<div><strong>${escaparHtml(s.dia_semana)}</strong> (${escaparHtml(s.deporte)} en ${escaparHtml(s.lugar_nombre)}) — <span>${etiqueta}</span></div>`;
+      }).join('');
+    }
+
+    async function cargarRutina() {
+      try {
+        const res = await fetch('/api/rutina', { cache: 'no-store' });
+        if (!res.ok) return;
+        const data = await res.json();
+
+        document.getElementById('resumenHorasMes').textContent = `Este mes: ${data.horas_mes || 0} hrs activas`;
+
+        if (data.config) {
+          document.getElementById('objetivo').value = data.config.objetivo || 'Mantenerme activo';
+          document.getElementById('horario').value = data.config.horario || '18:00';
+          document.getElementById('cercania').value = data.config.cercania_km || 5;
+          document.getElementById('canalRecordatorio').value = data.config.canal_recordatorio || 'notificacion';
+          document.getElementById('telefonoAcompanante').value = data.config.telefono_acompanante || '';
+        }
+
+        sesionesActuales = data.sesiones || [];
+        renderizarAgenda(sesionesActuales);
+        renderizarHistorial(sesionesActuales);
+      } catch (err) {
+        console.error('Error al cargar rutina:', err);
+      }
+    }
+
+    async function marcarSesion(sesionId, estado) {
+      const res = await fetch(`/api/rutina/sesion/${sesionId}`, {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ estado })
+      });
+      const data = await res.json();
+
+      if (!res.ok) {
+        alert(data.error || 'Inicia sesión para guardar tu avance.');
+        return;
+      }
+
+      const cajaSug = document.getElementById('cajaSugerenciaCambio');
+      if (data.sugerencia) {
+        cajaSug.style.display = 'block';
+        cajaSug.textContent = `Sugerencia de cambio: ${data.sugerencia}`;
+      } else if (estado === 'cumplido') {
+        cajaSug.style.display = 'none';
+      }
+
+      await cargarRutina();
+    }
+
+    document.getElementById('formArmadorRutina').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const estadoEl = document.getElementById('estadoArmador');
+      const dias = obtenerSeleccionChips('diasChips');
+      const deportes = obtenerSeleccionChips('deportesChips');
+
+      const payload = {
+        objetivo: document.getElementById('objetivo').value,
+        horario: document.getElementById('horario').value,
+        cercania: document.getElementById('cercania').value,
+        dias,
+        deportes,
+        canal_recordatorio: document.getElementById('canalRecordatorio').value,
+        telefono_acompanante: document.getElementById('telefonoAcompanante').value.trim()
+      };
+
+      const res = await fetch('/api/rutina/generar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(payload)
+      });
+
+      const data = await res.json();
+      if (!res.ok) {
+        estadoEl.textContent = data.error || 'Inicia sesión para generar y guardar tu rutina.';
+        return;
+      }
+
+      estadoEl.textContent = data.mensaje || 'Rutina generada.';
+      await cargarRutina();
+    });
+
+    document.getElementById('btnProbarRecordatorio').addEventListener('click', () => {
+      const canal = document.getElementById('canalRecordatorio').value;
+      const primera = sesionesActuales[0];
+      const texto = primera
+        ? `Recordatorio Sport Finder: ${primera.dia_semana} a las ${primera.hora} — ${primera.deporte} en ${primera.lugar_nombre}.`
+        : 'Recordatorio Sport Finder: ¡Hoy toca moverte!';
+
+      if (canal === 'notificacion' && 'Notification' in window) {
+        if (Notification.permission === 'granted') {
+          new Notification('Sport Finder', { body: texto });
+        } else {
+          Notification.requestPermission().then(perm => {
+            if (perm === 'granted') new Notification('Sport Finder', { body: texto });
+            else alert(texto);
+          });
+        }
+      } else {
+        alert(`[${canal.toUpperCase()}] ${texto}`);
+      }
+    });
+
+    document.getElementById('btnAvisarAcompanante').addEventListener('click', () => {
+      const tel = document.getElementById('telefonoAcompanante').value.replace(/\D/g, '');
+      const primera = sesionesActuales[0];
+      const mensaje = primera
+        ? `¡Hola! Hoy tengo sesión de ${primera.deporte} a las ${primera.hora} en ${primera.lugar_nombre} (${primera.direccion}). ¿Te animas a acompañarme?`
+        : '¡Hola! Hoy tengo sesión deportiva en Sport Finder, ¿te animas a acompañarme?';
+
+      if (tel) {
+        window.open(`https://wa.me/${tel}?text=${encodeURIComponent(mensaje)}`, '_blank', 'noopener');
+      } else {
+        alert(mensaje);
+      }
+    });
+
+    document.addEventListener('DOMContentLoaded', () => {
+      activarChips('diasChips');
+      activarChips('deportesChips');
+      cargarRutina();
+    });
+  </script>
+  <script src="/static/js/sesion.js"></script>
+</body>
+</html>

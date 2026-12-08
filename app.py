@@ -140,6 +140,39 @@ def init_db():
         )
     ''')
 
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS rutinas_usuario (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            usuario_id INTEGER NOT NULL UNIQUE,
+            objetivo TEXT NOT NULL,
+            dias_disponibles TEXT NOT NULL,
+            horario TEXT NOT NULL,
+            cercania_km REAL DEFAULT 5,
+            deportes TEXT NOT NULL,
+            canal_recordatorio TEXT DEFAULT 'notificacion',
+            telefono_acompanante TEXT DEFAULT '',
+            actualizado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
+        )
+    ''')
+
+    cursor.execute('''
+        CREATE TABLE IF NOT EXISTS rutina_sesiones (
+            id INTEGER PRIMARY KEY AUTOINCREMENT,
+            usuario_id INTEGER NOT NULL,
+            dia_semana TEXT NOT NULL,
+            hora TEXT NOT NULL,
+            deporte TEXT NOT NULL,
+            lugar_nombre TEXT NOT NULL,
+            direccion TEXT NOT NULL,
+            es_evento INTEGER DEFAULT 0,
+            duracion_horas REAL DEFAULT 1.0,
+            estado TEXT DEFAULT 'pendiente',
+            fecha_registro TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+            FOREIGN KEY (usuario_id) REFERENCES usuarios(id)
+        )
+    ''')
+
     count = cursor.execute('SELECT COUNT(*) FROM deportivos').fetchone()[0]
     if count == 0:
         foto_inicial = "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9S1NEF6UE9cgardN8A8aWvj40rmwJ3kTfHfPT8L4gi1HxFLSFAMFea19mdRgGoH_1YzvStX9qY4VRZ4nsX_eJioWfHLF6NLK7_1pqWL_qTdju4YazIAKm2P6poDOiV8uFB_NhWB=w243-h174-n-k-no-nu"
@@ -247,6 +280,10 @@ def beneficios():
 @app.route('/comunidad')
 def pagina_comunidad():
     return render_template('comunidad.html')
+
+@app.route('/rutina.html')
+def pagina_rutina():
+    return render_template('rutina.html')
 
 
 @app.route('/api/register', methods=['POST'])
@@ -616,6 +653,167 @@ def crear_evento():
 
     return jsonify({'mensaje': 'Evento publicado correctamente.'}), 201
 
+
+@app.route('/api/rutina', methods=['GET'])
+def obtener_rutina():
+    if not current_user.is_authenticated:
+        return jsonify({'autenticado': False, 'sesiones': [], 'horas_mes': 0})
+
+    conn = get_db()
+    config = conn.execute(
+        'SELECT * FROM rutinas_usuario WHERE usuario_id = ?',
+        (current_user.id,)
+    ).fetchone()
+
+    sesiones = conn.execute(
+        'SELECT * FROM rutina_sesiones WHERE usuario_id = ? ORDER BY id ASC',
+        (current_user.id,)
+    ).fetchall()
+
+    horas_row = conn.execute('''
+        SELECT COALESCE(SUM(duracion_horas), 0) AS total
+        FROM rutina_sesiones
+        WHERE usuario_id = ?
+          AND estado = 'cumplido'
+          AND strftime('%Y-%m', fecha_registro) = strftime('%Y-%m', 'now')
+    ''', (current_user.id,)).fetchone()
+    conn.close()
+
+    return jsonify({
+        'autenticado': True,
+        'config': dict(config) if config else None,
+        'sesiones': [dict(s) for s in sesiones],
+        'horas_mes': round(horas_row['total'], 1)
+    })
+
+
+@app.route('/api/rutina/generar', methods=['POST'])
+@login_required
+def generar_rutina():
+    data = request.get_json(silent=True) or {}
+    objetivo = str(data.get('objetivo', 'Mantenerme activo')).strip()
+    dias = data.get('dias', ['Lunes', 'Miércoles', 'Viernes'])
+    horario = str(data.get('horario', '18:00')).strip()
+    cercania = float(data.get('cercania', 5))
+    deportes = [d.strip() for d in data.get('deportes', []) if d.strip()]
+    canal = str(data.get('canal_recordatorio', 'notificacion')).strip()
+    acompanante = str(data.get('telefono_acompanante', '')).strip()
+
+    if not dias:
+        return jsonify({'error': 'Selecciona al menos un día disponible.'}), 400
+
+    conn = get_db()
+    deportivos = conn.execute('SELECT * FROM deportivos').fetchall()
+    eventos = conn.execute('SELECT * FROM eventos').fetchall()
+    candidatos = []
+    for d in deportivos:
+        texto = f"{d['nombre']} {d['servicios']} {d['descripcion']}".lower()
+        if not deportes or any(dep.lower() in texto for dep in deportes):
+            candidatos.append({
+                'lugar_nombre': d['nombre'],
+                'direccion': d['direccion'],
+                'es_evento': 0
+            })
+
+    if not candidatos:
+        candidatos = [
+            {'lugar_nombre': d['nombre'], 'direccion': d['direccion'], 'es_evento': 0}
+            for d in deportivos
+        ]
+
+    for ev in eventos:
+        candidatos.append({
+            'lugar_nombre': f"Evento: {ev['titulo']}",
+            'direccion': ev['lugar'],
+            'es_evento': 1
+        })
+
+    if not candidatos:
+        conn.close()
+        return jsonify({'error': 'Aún no hay deportivos o eventos registrados.'}), 400
+
+    conn.execute('''
+        INSERT INTO rutinas_usuario (usuario_id, objetivo, dias_disponibles, horario, cercania_km, deportes, canal_recordatorio, telefono_acompanante)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        ON CONFLICT(usuario_id) DO UPDATE SET
+            objetivo = excluded.objetivo,
+            dias_disponibles = excluded.dias_disponibles,
+            horario = excluded.horario,
+            cercania_km = excluded.cercania_km,
+            deportes = excluded.deportes,
+            canal_recordatorio = excluded.canal_recordatorio,
+            telefono_acompanante = excluded.telefono_acompanante,
+            actualizado_en = CURRENT_TIMESTAMP
+    ''', (
+        current_user.id,
+        objetivo,
+        ','.join(dias),
+        horario,
+        cercania,
+        ','.join(deportes) if deportes else 'Actividad general',
+        canal,
+        acompanante
+    ))
+    conn.execute('DELETE FROM rutina_sesiones WHERE usuario_id = ?', (current_user.id,))
+
+    lista_deportes = deportes if deportes else ['Entrenamiento funcional']
+    for i, dia in enumerate(dias):
+        lugar = candidatos[i % len(candidatos)]
+        deporte_dia = lista_deportes[i % len(lista_deportes)]
+        conn.execute('''
+            INSERT INTO rutina_sesiones (usuario_id, dia_semana, hora, deporte, lugar_nombre, direccion, es_evento, duracion_horas, estado)
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?, 'pendiente')
+        ''', (
+            current_user.id,
+            dia,
+            horario,
+            deporte_dia,
+            lugar['lugar_nombre'],
+            lugar['direccion'],
+            lugar['es_evento'],
+            1.0
+        ))
+
+    conn.commit()
+    conn.close()
+    return jsonify({'mensaje': 'Rutina semanal generada con lugares reales.'})
+
+
+@app.route('/api/rutina/sesion/<int:sesion_id>', methods=['PATCH'])
+@login_required
+def actualizar_estado_sesion(sesion_id):
+    data = request.get_json(silent=True) or {}
+    nuevo_estado = data.get('estado')
+    if nuevo_estado not in ('cumplido', 'faltado', 'pendiente'):
+        return jsonify({'error': 'Estado no válido.'}), 400
+
+    conn = get_db()
+    sesion = conn.execute(
+        'SELECT * FROM rutina_sesiones WHERE id = ? AND usuario_id = ?',
+        (sesion_id, current_user.id)
+    ).fetchone()
+
+    if not sesion:
+        conn.close()
+        return jsonify({'error': 'Sesión no encontrada.'}), 404
+
+    conn.execute(
+        'UPDATE rutina_sesiones SET estado = ?, fecha_registro = CURRENT_TIMESTAMP WHERE id = ?',
+        (nuevo_estado, sesion_id)
+    )
+
+    sugerencia = None
+    if nuevo_estado == 'faltado':
+        alt = conn.execute(
+            'SELECT nombre, direccion FROM deportivos WHERE nombre != ? LIMIT 1',
+            (sesion['lugar_nombre'],)
+        ).fetchone()
+        lugar_alt = f"{alt['nombre']} ({alt['direccion']})" if alt else "un parque o espacio cercano a tu casa"
+        sugerencia = f"Sin presión: retoma con 25 min de caminata rápida o movilidad ligera en {lugar_alt}."
+
+    conn.commit()
+    conn.close()
+    return jsonify({'mensaje': 'Avance actualizado.', 'sugerencia': sugerencia})
 
 if __name__ == '__main__':
     init_db()
