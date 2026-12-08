@@ -487,7 +487,6 @@
       const grid = document.getElementById('eventsGrid');
       const ahora = new Date();
 
-      // Verificación también en tiempo real en el navegador por si pasa la hora estando abierta la página
       const lista = todosLosEventos
         .map(ev => {
           const fechaObj = new Date(ev.fecha_evento);
@@ -554,7 +553,6 @@
       `).join('');
     }
 
-    // Filtros
     document.querySelectorAll('.filter-chip').forEach(btn => {
       btn.addEventListener('click', () => {
         document.querySelectorAll('.filter-chip').forEach(b => b.classList.remove('active'));
@@ -564,7 +562,6 @@
       });
     });
 
-    // Abrir modal publicar
     document.getElementById('btnAbrirCrearEvento').addEventListener('click', () => {
       if (!usuarioAutenticado) {
         document.getElementById('modalSesionEvento').classList.add('open');
@@ -581,7 +578,6 @@
       document.getElementById('modalSesionEvento').classList.remove('open');
     });
 
-    // Enviar nuevo evento
     document.getElementById('formEvento').addEventListener('submit', async (e) => {
       e.preventDefault();
       const fd = new FormData();
