@@ -617,6 +617,125 @@ def eliminar_deportivo(deportivo_id):
 
     return jsonify({'mensaje': 'Deportivo eliminado correctamente.'})
 
+@app.route('/api/deportivos/<int:deportivo_id>', methods=['PUT', 'POST'])
+@login_required
+@admin_requerido
+def admin_editar_deportivo(deportivo_id):
+    conn = get_db()
+    cursor = conn.cursor()
+
+    cursor.execute('SELECT * FROM deportivos WHERE id = ?', (deportivo_id,))
+    actual = cursor.fetchone()
+    if not actual:
+        conn.close()
+        return jsonify({'error': 'Deportivo no encontrado.'}), 404
+
+    es_json = request.is_json
+    data = request.get_json(silent=True) if es_json else request.form
+
+    nombre = str(data.get('nombre', actual['nombre'])).strip() or actual['nombre']
+    direccion = str(data.get('direccion', actual['direccion'])).strip() or actual['direccion']
+    servicios = str(data.get('servicios', actual['servicios'])).strip() or actual['servicios']
+    descripcion = str(data.get('descripcion', actual['descripcion'])).strip() or actual['descripcion']
+    horarios_info = str(data.get('horarios_info', actual['horarios_info'] or '')).strip()
+    requisitos_info = str(data.get('requisitos_info', actual['requisitos_info'] or '')).strip()
+    telefono = str(data.get('telefono', actual['telefono'] or '')).strip()
+
+    nuevas_urls = []
+
+    if not es_json:
+        archivos = request.files.getlist('fotos')
+        if not archivos and request.files.get('foto'):
+            archivos = [request.files.get('foto')]
+
+        for archivo in archivos:
+            if archivo and archivo.filename:
+                url = guardar_imagen(archivo)
+                if not url:
+                    conn.close()
+                    return jsonify({'error': 'Formato de imagen no permitido.'}), 400
+                nuevas_urls.append(url)
+
+    cursor.execute(
+        'SELECT foto_url FROM fotos_deportivo WHERE deportivo_id = ? ORDER BY id ASC',
+        (deportivo_id,)
+    )
+    fotos_previas = [f['foto_url'] for f in cursor.fetchall() if f['foto_url']]
+    if not fotos_previas and actual['foto_url']:
+        fotos_previas = [actual['foto_url']]
+
+    for url in nuevas_urls:
+        cursor.execute(
+            'INSERT INTO fotos_deportivo (deportivo_id, foto_url) VALUES (?, ?)',
+            (deportivo_id, url)
+        )
+        if url not in fotos_previas:
+            fotos_previas.append(url)
+
+    foto_principal = fotos_previas[0] if fotos_previas else (actual['foto_url'] or '')
+
+    cursor.execute('''
+        UPDATE deportivos
+        SET nombre = ?, direccion = ?, servicios = ?, descripcion = ?,
+            horarios_info = ?, requisitos_info = ?, telefono = ?, foto_url = ?
+        WHERE id = ?
+    ''', (
+        nombre, direccion, servicios, descripcion,
+        horarios_info, requisitos_info, telefono, foto_principal, deportivo_id
+    ))
+
+    conn.commit()
+    conn.close()
+
+    return jsonify({
+        'mensaje': 'Deportivo actualizado y fotos agregadas correctamente.',
+        'fotos': fotos_previas
+    })
+
+
+@app.route('/api/admin/usuarios', methods=['GET'])
+@login_required
+@admin_requerido
+def admin_ver_usuarios():
+    busqueda = str(request.args.get('q', '')).strip().lower()
+    conn = get_db()
+    cursor = conn.cursor()
+
+    if busqueda:
+        patron = f"%{busqueda}%"
+        cursor.execute('''
+            SELECT id, nombre, email, foto_perfil, rol, creado_en
+            FROM usuarios
+            WHERE LOWER(nombre) LIKE ? OR LOWER(email) LIKE ?
+            ORDER BY id DESC
+        ''', (patron, patron))
+    else:
+        cursor.execute('''
+            SELECT id, nombre, email, foto_perfil, rol, creado_en
+            FROM usuarios
+            ORDER BY id DESC
+        ''')
+
+    filas = cursor.fetchall()
+    conn.close()
+
+    usuarios = [
+        {
+            'id': f['id'],
+            'nombre': f['nombre'],
+            'email': f['email'],
+            'foto_perfil': f['foto_perfil'] or AVATAR_DEFAULT,
+            'rol': f['rol'] or 'usuario',
+            'creado_en': f['creado_en']
+        }
+        for f in filas
+    ]
+
+    return jsonify({
+        'total': len(usuarios),
+        'usuarios': usuarios
+    })
+
 
 @app.route('/api/eventos', methods=['POST'])
 @login_required

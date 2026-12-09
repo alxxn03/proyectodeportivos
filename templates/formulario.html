@@ -10,6 +10,8 @@
   <style>
     :root {
       --navy: #0A3D62;
+      --navy-hover: #072c47;
+      --navy-soft: #EBF5FB;
       --green: #0B8A42;
       --green-hover: #087035;
       --green-soft: #E8F5EE;
@@ -39,6 +41,11 @@
       max-width: 460px;
       padding: 28px;
       box-shadow: 0 18px 42px rgba(10, 61, 98, 0.08);
+      transition: max-width 0.25s ease;
+    }
+
+    .auth-card.admin-wide {
+      max-width: 680px;
     }
 
     .top-link {
@@ -158,12 +165,138 @@
       margin-top: 2px;
     }
 
+    .admin-badge-header {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 4px 12px;
+      border-radius: 999px;
+      background: var(--green-soft);
+      color: var(--green);
+      font-size: 0.78rem;
+      font-weight: 800;
+    }
+
+    .admin-section {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--border-light);
+    }
+
+    .admin-toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .admin-search-row {
+      display: flex;
+      gap: 8px;
+      width: 100%;
+      margin-bottom: 14px;
+    }
+
+    .admin-search-input {
+      flex: 1;
+      padding: 10px 12px;
+      border: 1px solid #CBD5E1;
+      border-radius: 10px;
+      font-family: inherit;
+      font-size: 0.88rem;
+      color: var(--navy);
+      background: #FFFFFF;
+    }
+
+    .btn-admin-refresh {
+      padding: 10px 14px;
+      border: none;
+      border-radius: 10px;
+      background: var(--green);
+      color: #FFFFFF;
+      font-family: inherit;
+      font-weight: 700;
+      font-size: 0.85rem;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .btn-admin-refresh:hover { background: var(--green-hover); }
+
+    .users-list {
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+      max-height: 320px;
+      overflow-y: auto;
+      padding-right: 2px;
+    }
+
+    .user-row-card {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      background: var(--bg-page);
+      border: 1px solid var(--border-light);
+      border-radius: 14px;
+      padding: 10px 12px;
+    }
+
+    .user-row-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-width: 0;
+    }
+
+    .user-row-avatar {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 1.5px solid var(--green);
+      flex-shrink: 0;
+    }
+
+    .user-row-name {
+      font-size: 0.9rem;
+      font-weight: 800;
+      color: var(--navy);
+    }
+
+    .user-row-email {
+      font-size: 0.8rem;
+      color: var(--text-muted);
+      word-break: break-all;
+    }
+
+    .role-pill {
+      padding: 4px 10px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 800;
+      white-space: nowrap;
+    }
+
+    .role-pill.admin {
+      background: var(--green-soft);
+      color: var(--green);
+    }
+
+    .role-pill.usuario {
+      background: var(--navy-soft);
+      color: var(--navy);
+    }
+
     .hidden { display: none; }
   </style>
 </head>
 <body>
 
-  <div class="auth-card">
+  <div class="auth-card" id="authCard">
     <a href="/index.html" class="top-link">← Volver al inicio</a>
 
     <div id="msgBox" class="msg-box"></div>
@@ -207,12 +340,12 @@
       </form>
     </div>
 
-  
     <div id="profileView" class="hidden">
       <div class="profile-header">
         <img id="profileAvatar" class="avatar-preview" src="" alt="Foto de perfil">
         <h2 id="profileTitle" style="font-size:1.35rem; font-weight:800;"></h2>
         <p id="profileEmail" class="profile-email"></p>
+        <span id="profileAdminBadge" class="admin-badge-header hidden">Administrador</span>
       </div>
 
       <form id="editProfileForm">
@@ -229,11 +362,28 @@
         <button type="submit" class="btn-submit">Guardar cambios de perfil</button>
       </form>
 
+      <section id="panelAdminUsuarios" class="admin-section hidden">
+        <div class="admin-toolbar">
+          <div>
+            <h3 style="font-size:1.08rem; font-weight:800; color:var(--navy);">Usuarios registrados</h3>
+            <p id="adminUsuariosTotal" style="font-size:0.82rem; color:var(--text-muted); margin-top:2px;">Cargando cuentas...</p>
+          </div>
+        </div>
+
+        <div class="admin-search-row">
+          <input type="text" id="buscarUsuarioAdmin" class="admin-search-input" placeholder="Buscar por nombre o correo...">
+          <button type="button" id="btnRefrescarUsuarios" class="btn-admin-refresh">Actualizar</button>
+        </div>
+
+        <div id="listaUsuariosAdmin" class="users-list"></div>
+      </section>
+
       <button type="button" id="btnLogout" class="btn-logout">Cerrar sesión</button>
     </div>
   </div>
 
   <script>
+    const authCard = document.getElementById('authCard');
     const msgBox = document.getElementById('msgBox');
     const guestView = document.getElementById('guestView');
     const profileView = document.getElementById('profileView');
@@ -243,9 +393,18 @@
     const loginForm = document.getElementById('loginForm');
     const registerForm = document.getElementById('registerForm');
 
+    const panelAdminUsuarios = document.getElementById('panelAdminUsuarios');
+    const profileAdminBadge = document.getElementById('profileAdminBadge');
+
     function mostrarMensaje(texto, esError = false) {
       msgBox.textContent = texto;
       msgBox.className = 'msg-box ' + (esError ? 'err' : 'ok');
+    }
+
+    function escaparHTML(texto) {
+      const div = document.createElement('div');
+      div.textContent = texto ?? '';
+      return div.innerHTML;
     }
 
     tabLogin.addEventListener('click', () => {
@@ -264,8 +423,53 @@
       msgBox.className = 'msg-box';
     });
 
+    async function cargarUsuariosAdmin() {
+      const listaEl = document.getElementById('listaUsuariosAdmin');
+      const totalEl = document.getElementById('adminUsuariosTotal');
+      const q = encodeURIComponent((document.getElementById('buscarUsuarioAdmin')?.value || '').trim());
+
+      try {
+        const res = await fetch(`/api/admin/usuarios?q=${q}`, { cache: 'no-store' });
+        if (!res.ok) {
+          panelAdminUsuarios.classList.add('hidden');
+          return;
+        }
+
+        const data = await res.json();
+        const usuarios = Array.isArray(data.usuarios) ? data.usuarios : [];
+
+        panelAdminUsuarios.classList.remove('hidden');
+        totalEl.textContent = `Total de cuentas registradas: ${data.total ?? usuarios.length}`;
+
+        if (!usuarios.length) {
+          listaEl.innerHTML = '<p style="font-size:0.85rem; color:var(--text-muted);">No se encontraron usuarios con ese criterio.</p>';
+          return;
+        }
+
+        listaEl.innerHTML = usuarios.map(u => {
+          const esAdmin = u.rol === 'admin';
+          return `
+            <div class="user-row-card">
+              <div class="user-row-left">
+                <img class="user-row-avatar" src="${escaparHTML(u.foto_perfil)}" alt="${escaparHTML(u.nombre)}">
+                <div>
+                  <div class="user-row-name">#${u.id} · ${escaparHTML(u.nombre)}</div>
+                  <div class="user-row-email">${escaparHTML(u.email)}</div>
+                </div>
+              </div>
+              <span class="role-pill ${esAdmin ? 'admin' : 'usuario'}">
+                ${esAdmin ? 'Admin' : 'Usuario'}
+              </span>
+            </div>
+          `;
+        }).join('');
+      } catch (err) {
+        console.error('Error al cargar usuarios registrados:', err);
+      }
+    }
+
     async function verificarSesion() {
-      const res = await fetch('/api/sesion');
+      const res = await fetch('/api/sesion', { cache: 'no-store' });
       const data = await res.json();
 
       if (data.autenticado) {
@@ -275,7 +479,19 @@
         document.getElementById('profileTitle').textContent = data.nombre;
         document.getElementById('profileEmail').textContent = data.email;
         document.getElementById('editNombre').value = data.nombre;
+
+        if (data.es_admin) {
+          authCard.classList.add('admin-wide');
+          profileAdminBadge.classList.remove('hidden');
+          panelAdminUsuarios.classList.remove('hidden');
+          await cargarUsuariosAdmin();
+        } else {
+          authCard.classList.remove('admin-wide');
+          profileAdminBadge.classList.add('hidden');
+          panelAdminUsuarios.classList.add('hidden');
+        }
       } else {
+        authCard.classList.remove('admin-wide');
         profileView.classList.add('hidden');
         guestView.classList.remove('hidden');
       }
@@ -344,6 +560,14 @@
       } else {
         mostrarMensaje(data.error || 'No se pudo actualizar', true);
       }
+    });
+
+    document.getElementById('buscarUsuarioAdmin').addEventListener('input', () => {
+      cargarUsuariosAdmin();
+    });
+
+    document.getElementById('btnRefrescarUsuarios').addEventListener('click', () => {
+      cargarUsuariosAdmin();
     });
 
     document.getElementById('btnLogout').addEventListener('click', async () => {

@@ -237,6 +237,7 @@
       height: 185px;
       background-color: var(--card-blue);
       overflow: hidden;
+      position: relative;
     }
 
     .deportivo-img-wrap img {
@@ -244,6 +245,18 @@
       height: 100%;
       object-fit: cover;
       display: block;
+    }
+
+    .card-photos-badge {
+      position: absolute;
+      bottom: 10px;
+      right: 10px;
+      background: rgba(10, 61, 98, 0.78);
+      color: #FFFFFF;
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 9px;
+      border-radius: 999px;
     }
 
     .deportivo-body {
@@ -756,15 +769,15 @@
 <body>
 
   <aside class="sidebar">
-  <div class="brand-row">
-    <a href="/formulario.html" id="userNavBtn" title="Cuenta y registro" style="text-decoration:none; display:inline-flex; align-items:center;">
-      <svg width="36" height="36" viewBox="0 0 48 48" fill="none">
-        <circle cx="31" cy="9" r="4.5" fill="#0B8A42"/>
-        <path d="M16 19.5L23.5 16L29.5 19.5L36.5 16.5" stroke="#0B8A42" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M25.5 17.5L21.5 27.5L13 31.5" stroke="#0B8A42" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-        <path d="M22.5 26.5L29.5 31.5L27.5 40.5" stroke="#0B8A42" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
-      </svg>
-    </a>
+    <div class="brand-row">
+      <a href="/formulario.html" id="userNavBtn" title="Cuenta y registro" style="text-decoration:none; display:inline-flex; align-items:center;">
+        <svg width="36" height="36" viewBox="0 0 48 48" fill="none">
+          <circle cx="31" cy="9" r="4.5" fill="#0B8A42"/>
+          <path d="M16 19.5L23.5 16L29.5 19.5L36.5 16.5" stroke="#0B8A42" stroke-width="4.2" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M25.5 17.5L21.5 27.5L13 31.5" stroke="#0B8A42" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M22.5 26.5L29.5 31.5L27.5 40.5" stroke="#0B8A42" stroke-width="4.5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </a>
       <div class="brand-text">
         <h1>Sport Finder</h1>
         <span>Da un paso hacia una vida mejor</span>
@@ -773,7 +786,7 @@
 
     <nav class="nav-menu">
       <a href="index.html" class="nav-item">Inicio</a>
-      <a href="deportivos.html" class="nav-item active"> Mapa</a>
+      <a href="deportivos.html" class="nav-item active">Mapa</a>
       <a href="deportes.html" class="nav-item">Deportes</a>
       <a href="beneficios.html" class="nav-item">Como te ayuda el deporte</a>
       <a href="comunidad.html" class="nav-item">Comunidad y eventos</a>
@@ -864,6 +877,68 @@
           <button type="button" class="btn-cancel" id="btnCancelModal">Cancelar</button>
           <button type="submit" class="btn-primary">Publicar deportivo</button>
         </div>
+      </form>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="modalEditarDeportivo" aria-hidden="true">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Editar deportivo y agregar fotos</h3>
+        <button type="button" class="close-btn" id="btnCloseEditarModal">&times;</button>
+      </div>
+
+      <form id="formEditarDeportivo">
+        <input type="hidden" id="editarDeportivoId">
+
+        <div class="form-group">
+          <label for="editarNombreSitio">Nombre del deportivo *</label>
+          <input type="text" id="editarNombreSitio" required>
+        </div>
+
+        <div class="form-group">
+          <label for="editarDireccionSitio">Dirección y horario *</label>
+          <input type="text" id="editarDireccionSitio" required>
+        </div>
+
+        <div class="form-group">
+          <label for="editarServiciosSitio">Servicios / canchas (separados por coma) *</label>
+          <input type="text" id="editarServiciosSitio" required>
+        </div>
+
+        <div class="form-group">
+          <label for="editarDescripcionSitio">Descripción del lugar *</label>
+          <textarea id="editarDescripcionSitio" rows="3" required></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="editarHorariosSitio">Horarios por deporte (opcional)</label>
+          <textarea id="editarHorariosSitio" rows="2"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="editarRequisitosSitio">Requisitos de inscripción (opcional)</label>
+          <textarea id="editarRequisitosSitio" rows="2"></textarea>
+        </div>
+
+        <div class="form-group">
+          <label for="editarTelefonoSitio">Teléfono de contacto (opcional)</label>
+          <input type="tel" id="editarTelefonoSitio">
+        </div>
+
+        <div class="form-group">
+          <label for="editarFotosSitio">Agregar nuevas fotos (se suman a las actuales)</label>
+          <input type="file" id="editarFotosSitio" accept="image/*" multiple>
+          <div id="editarFotoPreviewGrid" class="foto-preview-grid"></div>
+        </div>
+
+        <div class="modal-actions">
+          <button type="button" class="btn-cancel" id="btnCancelEditarModal">Cancelar</button>
+          <button type="submit" class="btn-primary">Guardar cambios</button>
+        </div>
+      </form>
+    </div>
+  </div>
 
   <div id="modalRequiereSesion" class="auth-prompt-overlay">
     <div class="auth-prompt-card">
@@ -878,9 +953,6 @@
       </div>
     </div>
   </div>
-      </form>
-    </div>
-  </div>
 
   <script>
     const VENUES_PER_PAGE = 6;
@@ -890,6 +962,7 @@
     let deportivosActuales = [];
     let deportivoAbiertoId = null;
     let archivosFotosTemporales = [];
+    let archivosEdicionTemporales = [];
     let usuarioActual = null;
     let tabActiva = null;
 
@@ -909,6 +982,10 @@
       const div = document.createElement('div');
       div.textContent = texto ?? '';
       return div.innerHTML;
+    }
+
+    function esAdminActual() {
+      return Boolean(window.estadoUsuarioGlobal?.es_admin || usuarioActual?.es_admin);
     }
 
     async function cargarEstadoUsuario() {
@@ -944,12 +1021,15 @@
 
     function abrirModalDetalle(dep) {
       deportivoAbiertoId = dep.id;
+      tabActiva = null;
+
       const fotos = Array.isArray(dep.fotos) && dep.fotos.length
         ? dep.fotos
         : (dep.foto ? [dep.foto] : [IMAGEN_POR_DEFECTO]);
 
       const opiniones = Array.isArray(dep.opiniones) ? dep.opiniones : [];
       const servicios = Array.isArray(dep.servicios) ? dep.servicios : [];
+      const puedeBorrar = esAdminActual() || (usuarioActual && dep.usuario_id === usuarioActual.id);
 
       document.getElementById('detalleContenido').innerHTML = `
         <div class="modal-header">
@@ -986,14 +1066,24 @@
         <div class="deportivo-meta">
           <span>📍 ${escapeHTML(dep.direccion)}</span>
         </div>
-        <div style="margin-top:6px; font-size:0.86rem; color:var(--text-muted);">
+        <div style="margin-top:6px; margin-bottom:14px; font-size:0.86rem; color:var(--text-muted);">
           ${dep.telefono ? `📞 Teléfono: <a href="tel:${escapeHTML(dep.telefono)}" style="color:var(--green); font-weight:700;">${escapeHTML(dep.telefono)}</a>` : '📞 Teléfono no registrado'}
         </div>
 
         ${
-          window.estadoUsuarioGlobal?.es_admin
+          puedeBorrar
             ? `
-              <div style="margin-bottom:14px; display:flex; justify-content:flex-end;">
+              <div style="margin-bottom:14px; display:flex; justify-content:flex-end; gap:8px; flex-wrap:wrap;">
+                ${
+                  esAdminActual()
+                    ? `
+                      <button type="button" onclick="abrirModalEditarDeportivo(${dep.id})"
+                              style="background:#EBF5FB; color:#1565C0; border:1px solid #BFDBFE; padding:8px 14px; border-radius:10px; font-family:inherit; font-weight:700; font-size:0.84rem; cursor:pointer;">
+                        Editar / + Fotos
+                      </button>
+                    `
+                    : ''
+                }
                 <button type="button" onclick="eliminarDeportivo(${dep.id})"
                         style="background:#FEF2F2; color:#B91C1C; border:1px solid #FECACA; padding:8px 14px; border-radius:10px; font-family:inherit; font-weight:700; font-size:0.84rem; cursor:pointer;">
                   Eliminar deportivo
@@ -1002,6 +1092,7 @@
             `
             : ''
         }
+
         <div class="info-tabs-row">
           <button type="button" class="btn-info-tab" id="btnTabHorarios" onclick="mostrarInfoExtra('horarios')">
             🕒 Horarios por deporte
@@ -1072,8 +1163,6 @@
       document.getElementById('modalDetalle').setAttribute('aria-hidden', 'false');
     }
 
-    
-
     function mostrarInfoExtra(tipo) {
       const dep = deportivosActuales.find(item => item.id === deportivoAbiertoId);
       if (!dep) return;
@@ -1094,7 +1183,7 @@
       btnH.classList.toggle('active', tipo === 'horarios');
       btnR.classList.toggle('active', tipo === 'requisitos');
 
-      const telAviso = dep.telefono ? `\n\n📞 Para más informes llama al: ${escapeHTML(dep.telefono)}` : '';
+      const telAviso = dep.telefono ? `\n\n📞 Para más informes llama al: ${dep.telefono}` : '';
 
       if (tipo === 'horarios') {
         panel.textContent = dep.horarios_info
@@ -1111,6 +1200,7 @@
 
     function cerrarModalDetalle() {
       deportivoAbiertoId = null;
+      tabActiva = null;
       document.getElementById('modalDetalle').classList.remove('open');
       document.getElementById('modalDetalle').setAttribute('aria-hidden', 'true');
     }
@@ -1148,15 +1238,32 @@
       const paginaActual = deportivosActuales.slice(inicio, inicio + VENUES_PER_PAGE);
 
       grid.innerHTML = paginaActual.map(dep => {
-        const fotoPrincipal = dep.foto || (dep.fotos && dep.fotos[0]) || IMAGEN_POR_DEFECTO;
+        const fotos = Array.isArray(dep.fotos) ? dep.fotos : [];
+        const fotoPrincipal = dep.foto || fotos[0] || IMAGEN_POR_DEFECTO;
+
         return `
           <article class="deportivo-card" onclick="abrirModalDetallePorId(${dep.id})">
             <div class="deportivo-img-wrap">
               <img src="${escapeHTML(fotoPrincipal)}" alt="Foto de ${escapeHTML(dep.nombre)}">
+              ${fotos.length > 1 ? `<span class="card-photos-badge">${fotos.length} fotos</span>` : ''}
             </div>
             <div class="deportivo-body">
               <h3>${escapeHTML(dep.nombre)}</h3>
-              <span class="rating-pill">${calcularPromedio(dep.opiniones)}</span>
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; justify-content:flex-end;">
+                <span class="rating-pill">${calcularPromedio(dep.opiniones)}</span>
+                ${
+                  esAdminActual()
+                    ? `
+                      <button type="button"
+                              onclick="event.stopPropagation(); eliminarDeportivo(${dep.id})"
+                              title="Eliminar deportivo"
+                              style="background:#FEF2F2; color:#B91C1C; border:1px solid #FECACA; padding:4px 9px; border-radius:8px; font-family:inherit; font-weight:700; font-size:0.76rem; cursor:pointer;">
+                        Borrar
+                      </button>
+                    `
+                    : ''
+                }
+              </div>
             </div>
           </article>
         `;
@@ -1253,7 +1360,7 @@
         return;
       }
 
-      const data = await res.json();
+      const data = await res.json().catch(() => ({}));
       if (res.ok) {
         cerrarModalDetalle();
         await cargarYRenderizarDeportivos(1);
@@ -1289,27 +1396,18 @@
 
     const modalRegistrar = document.getElementById('modalRegistrar');
     const modalDetalle = document.getElementById('modalDetalle');
+    const modalEditarDeportivo = document.getElementById('modalEditarDeportivo');
     const btnOpenModal = document.getElementById('btnOpenModal');
     const btnCloseModal = document.getElementById('btnCloseModal');
     const btnCancelModal = document.getElementById('btnCancelModal');
     const formDeportivo = document.getElementById('formDeportivo');
+    const formEditarDeportivo = document.getElementById('formEditarDeportivo');
     const fotoInput = document.getElementById('fotoSitio');
     const fotoPreviewGrid = document.getElementById('fotoPreviewGrid');
+    const editarFotosInput = document.getElementById('editarFotosSitio');
+    const editarFotoPreviewGrid = document.getElementById('editarFotoPreviewGrid');
 
-    function abrirModalRegistrar() {
-      modalRegistrar.classList.add('open');
-    }
-
-    function cerrarModalRegistrar() {
-      modalRegistrar.classList.remove('open');
-      formDeportivo.reset();
-      archivosFotosTemporales = [];
-      fotoPreviewGrid.innerHTML = '';
-    }
-
-    btnOpenModal.addEventListener('click', () => {
-      if (!usuarioActual) {
-        function abrirAvisoSesion(mensajePersonalizado) {
+    function abrirAvisoSesion(mensajePersonalizado) {
       if (mensajePersonalizado) {
         document.getElementById('textoRequiereSesion').textContent = mensajePersonalizado;
       }
@@ -1325,7 +1423,53 @@
         document.getElementById('modalRequiereSesion').classList.remove('open');
       }
     });
-        window.location.href = '/formulario.html';
+
+    function abrirModalRegistrar() {
+      modalRegistrar.classList.add('open');
+    }
+
+    function cerrarModalRegistrar() {
+      modalRegistrar.classList.remove('open');
+      formDeportivo.reset();
+      archivosFotosTemporales = [];
+      fotoPreviewGrid.innerHTML = '';
+    }
+
+    function abrirModalEditarDeportivo(id) {
+      const dep = deportivosActuales.find(item => item.id === id);
+      if (!dep) return;
+
+      cerrarModalDetalle();
+      document.getElementById('editarDeportivoId').value = dep.id;
+      document.getElementById('editarNombreSitio').value = dep.nombre || '';
+      document.getElementById('editarDireccionSitio').value = dep.direccion || '';
+      document.getElementById('editarServiciosSitio').value = Array.isArray(dep.servicios)
+        ? dep.servicios.join(', ')
+        : (dep.servicios || '');
+      document.getElementById('editarDescripcionSitio').value = dep.descripcion || '';
+      document.getElementById('editarHorariosSitio').value = dep.horarios_info || '';
+      document.getElementById('editarRequisitosSitio').value = dep.requisitos_info || '';
+      document.getElementById('editarTelefonoSitio').value = dep.telefono || '';
+
+      archivosEdicionTemporales = [];
+      editarFotosInput.value = '';
+      editarFotoPreviewGrid.innerHTML = '';
+
+      modalEditarDeportivo.classList.add('open');
+      modalEditarDeportivo.setAttribute('aria-hidden', 'false');
+    }
+
+    function cerrarModalEditarDeportivo() {
+      modalEditarDeportivo.classList.remove('open');
+      modalEditarDeportivo.setAttribute('aria-hidden', 'true');
+      formEditarDeportivo.reset();
+      archivosEdicionTemporales = [];
+      editarFotoPreviewGrid.innerHTML = '';
+    }
+
+    btnOpenModal.addEventListener('click', () => {
+      if (!usuarioActual) {
+        abrirAvisoSesion('Inicia sesión o crea una cuenta gratuita para registrar nuevos sitios.');
         return;
       }
       abrirModalRegistrar();
@@ -1333,6 +1477,8 @@
 
     btnCloseModal.addEventListener('click', cerrarModalRegistrar);
     btnCancelModal.addEventListener('click', cerrarModalRegistrar);
+    document.getElementById('btnCloseEditarModal').addEventListener('click', cerrarModalEditarDeportivo);
+    document.getElementById('btnCancelEditarModal').addEventListener('click', cerrarModalEditarDeportivo);
 
     modalRegistrar.addEventListener('click', (e) => {
       if (e.target === modalRegistrar) cerrarModalRegistrar();
@@ -1342,18 +1488,21 @@
       if (e.target === modalDetalle) cerrarModalDetalle();
     });
 
+    modalEditarDeportivo.addEventListener('click', (e) => {
+      if (e.target === modalEditarDeportivo) cerrarModalEditarDeportivo();
+    });
+
     document.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         cerrarModalDetalle();
         cerrarModalRegistrar();
+        cerrarModalEditarDeportivo();
       }
     });
 
-    fotoInput.addEventListener('change', (e) => {
-      fotoPreviewGrid.innerHTML = '';
-      archivosFotosTemporales = Array.from(e.target.files || []).slice(0, 6);
-
-      archivosFotosTemporales.forEach(archivo => {
+    function mostrarPreviewFotos(archivos, contenedor) {
+      contenedor.innerHTML = '';
+      archivos.forEach(archivo => {
         const reader = new FileReader();
         reader.onload = () => {
           const img = document.createElement('img');
@@ -1363,10 +1512,20 @@
           img.style.objectFit = 'cover';
           img.style.borderRadius = '8px';
           img.style.border = '1px solid #E2E8F0';
-          fotoPreviewGrid.appendChild(img);
+          contenedor.appendChild(img);
         };
         reader.readAsDataURL(archivo);
       });
+    }
+
+    fotoInput.addEventListener('change', (e) => {
+      archivosFotosTemporales = Array.from(e.target.files || []).slice(0, 6);
+      mostrarPreviewFotos(archivosFotosTemporales, fotoPreviewGrid);
+    });
+
+    editarFotosInput.addEventListener('change', (e) => {
+      archivosEdicionTemporales = Array.from(e.target.files || []).slice(0, 6);
+      mostrarPreviewFotos(archivosEdicionTemporales, editarFotoPreviewGrid);
     });
 
     formDeportivo.addEventListener('submit', async (e) => {
@@ -1401,43 +1560,45 @@
       }
     });
 
+    formEditarDeportivo.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const depId = document.getElementById('editarDeportivoId').value;
+
+      const formData = new FormData();
+      formData.append('nombre', document.getElementById('editarNombreSitio').value.trim());
+      formData.append('direccion', document.getElementById('editarDireccionSitio').value.trim());
+      formData.append('servicios', document.getElementById('editarServiciosSitio').value.trim());
+      formData.append('descripcion', document.getElementById('editarDescripcionSitio').value.trim());
+      formData.append('horarios_info', document.getElementById('editarHorariosSitio').value.trim());
+      formData.append('requisitos_info', document.getElementById('editarRequisitosSitio').value.trim());
+      formData.append('telefono', document.getElementById('editarTelefonoSitio').value.trim());
+
+      archivosEdicionTemporales.forEach(archivo => {
+        formData.append('fotos', archivo);
+      });
+
+      const res = await fetch(`/api/deportivos/${depId}`, {
+        method: 'POST',
+        body: formData
+      });
+
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        alert(data.error || 'No se pudo actualizar el deportivo.');
+        return;
+      }
+
+      cerrarModalEditarDeportivo();
+      await cargarYRenderizarDeportivos(currentPage);
+    });
+
     document.getElementById('searchInput').addEventListener('input', () => cargarYRenderizarDeportivos(1));
 
     (async () => {
       await cargarEstadoUsuario();
       await cargarYRenderizarDeportivos(1);
     })();
-
-    async function eliminarDeportivo(deportivoId) {
-  if (!confirm('¿Seguro que quieres borrar este deportivo? Se eliminarán sus fotos y opiniones.')) {
-    return;
-  }
-
-  const res = await fetch(`/api/deportivos/${deportivoId}`, {
-    method: 'DELETE'
-  });
-
-  if (res.status === 401) {
-    window.location.href = '/formulario.html';
-    return;
-  }
-
-  const data = await res.json().catch(() => ({}));
-  if (res.ok) {
-    if (typeof cerrarModalDetalle === 'function') {
-      cerrarModalDetalle();
-    }
-    if (typeof cargarYRenderizarDeportivos === 'function') {
-      await cargarYRenderizarDeportivos(1);
-    } else {
-      location.reload();
-    }
-  } else {
-    alert(data.error || 'No se pudo eliminar el deportivo.');
-  }
-}
   </script>
   <script src="/static/js/sesion.js"></script>
-  
 </body>
 </html>
