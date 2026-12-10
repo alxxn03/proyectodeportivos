@@ -1,9 +1,9 @@
 import os
 import sqlite3
 import uuid
-from flask import Flask, render_template, request, jsonify, session
 from datetime import datetime
 from functools import wraps
+from flask import Flask, render_template, request, jsonify, session
 from werkzeug.security import generate_password_hash, check_password_hash
 from werkzeug.utils import secure_filename
 from flask_login import (
@@ -15,6 +15,13 @@ from flask_login import (
     current_user
 )
 
+try:
+    import psycopg2
+    from psycopg2.extras import RealDictCursor
+except ImportError:
+    psycopg2 = None
+    RealDictCursor = None
+
 app = Flask(__name__)
 app.secret_key = 'cecytem3810'
 
@@ -23,6 +30,11 @@ DB_PATH = os.path.join(BASE_DIR, 'activate.db')
 UPLOAD_FOLDER = os.path.join(BASE_DIR, 'static', 'uploads')
 app.config['UPLOAD_FOLDER'] = UPLOAD_FOLDER
 os.makedirs(UPLOAD_FOLDER, exist_ok=True)
+DATABASE_URL = os.environ.get('DATABASE_URL', 'postgresql://sportfinder_s2t4_user:Dl5eCAo4hLsURHWe7rr8V4w5xBbKmGv1@dpg-dcd5nogu01pc738gadp0-a/sportfinder_s2t4').strip()
+ES_POSTGRES = bool(DATABASE_URL)
+
+if ES_POSTGRES and psycopg2 is None:
+    raise RuntimeError("DATABASE_URL está configurada pero falta instalar 'psycopg2-binary'.")
 
 AVATAR_DEFAULT = 'https://cdn-icons-png.flaticon.com/512/149/149071.png'
 login_manager = LoginManager()
@@ -36,6 +48,80 @@ class Usuario(UserMixin):
         self.email = row['email']
         self.foto_perfil = row['foto_perfil'] if row['foto_perfil'] else AVATAR_DEFAULT
         self.creado_en = row['creado_en']
+
+
+class CursorAdaptado:
+    def __init__(self, cursor, es_postgres):
+        self._cursor = cursor
+        self._es_postgres = es_postgres
+
+    def _adaptar_sql(self, sql):
+        if not self._es_postgres:
+            return sql
+        query = sql.replace('?', '%s')
+        query = query.replace('INTEGER PRIMARY KEY AUTOINCREMENT', 'SERIAL PRIMARY KEY')
+        query = query.replace('AUTOINCREMENT', '')
+        return query
+
+    def execute(self, sql, params=()):
+        query = self._adaptar_sql(sql)
+        if params:
+            self._cursor.execute(query, params)
+        else:
+            self._cursor.execute(query)
+        return self
+
+    def fetchone(self):
+        return self._cursor.fetchone()
+
+    def fetchall(self):
+        return self._cursor.fetchall()
+
+    @property
+    def lastrowid(self):
+        if self._es_postgres:
+            self._cursor.execute('SELECT LASTVAL()')
+            row = self._cursor.fetchone()
+            if isinstance(row, dict):
+                return list(row.values())[0]
+            return row[0] if row else None
+        return self._cursor.lastrowid
+
+    @property
+    def rowcount(self):
+        return self._cursor.rowcount
+
+
+class ConexionAdaptada:
+    def __init__(self, conn, es_postgres):
+        self._conn = conn
+        self._es_postgres = es_postgres
+
+    def cursor(self):
+        if self._es_postgres:
+            cur = self._conn.cursor(cursor_factory=RealDictCursor)
+        else:
+            cur = self._conn.cursor()
+        return CursorAdaptado(cur, self._es_postgres)
+
+    def execute(self, sql, params=()):
+        cur = self.cursor()
+        return cur.execute(sql, params)
+
+    def commit(self):
+        self._conn.commit()
+
+    def close(self):
+        self._conn.close()
+
+
+def get_db():
+    if ES_POSTGRES:
+        conn = psycopg2.connect(DATABASE_URL, sslmode='require')
+        return ConexionAdaptada(conn, True)
+    conn = sqlite3.connect(DB_PATH)
+    conn.row_factory = sqlite3.Row
+    return ConexionAdaptada(conn, False)
 
 
 @login_manager.user_loader
@@ -54,16 +140,19 @@ def unauthorized():
     return jsonify({'error': 'Debes iniciar sesión para realizar esta acción.'}), 401
 
 
-def get_db():
-    conn = sqlite3.connect(DB_PATH)
-    conn.row_factory = sqlite3.Row
-    return conn
-
-
 def agregar_columna_si_no_existe(cursor, tabla, columna, definicion):
-    cols = [c[1] for c in cursor.execute(f'PRAGMA table_info({tabla})').fetchall()]
-    if columna not in cols:
-        cursor.execute(f'ALTER TABLE {tabla} ADD COLUMN {columna} {definicion}')
+    if ES_POSTGRES:
+        cursor.execute('''
+            SELECT column_name
+            FROM information_schema.columns
+            WHERE table_name = ? AND column_name = ?
+        ''', (tabla, columna))
+        if not cursor.fetchone():
+            cursor.execute(f'ALTER TABLE {tabla} ADD COLUMN {columna} {definicion}')
+    else:
+        cols = [c[1] for c in cursor.execute(f'PRAGMA table_info({tabla})').fetchall()]
+        if columna not in cols:
+            cursor.execute(f'ALTER TABLE {tabla} ADD COLUMN {columna} {definicion}')
 
 
 def init_db():
@@ -77,13 +166,12 @@ def init_db():
             email TEXT NOT NULL UNIQUE,
             password_hash TEXT NOT NULL,
             foto_perfil TEXT DEFAULT '',
+            rol TEXT NOT NULL DEFAULT 'usuario',
             creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     ''')
     agregar_columna_si_no_existe(cursor, 'usuarios', 'foto_perfil', "TEXT DEFAULT ''")
-    columnas_usuarios = [col['name'] for col in cursor.execute("PRAGMA table_info(usuarios)").fetchall()]
-    if 'rol' not in columnas_usuarios:
-        cursor.execute("ALTER TABLE usuarios ADD COLUMN rol TEXT NOT NULL DEFAULT 'usuario'")
+    agregar_columna_si_no_existe(cursor, 'usuarios', 'rol', "TEXT NOT NULL DEFAULT 'usuario'")
 
     cursor.execute('''
         CREATE TABLE IF NOT EXISTS deportivos (
@@ -94,6 +182,9 @@ def init_db():
             descripcion TEXT NOT NULL,
             foto_url TEXT,
             usuario_id INTEGER,
+            horarios_info TEXT DEFAULT '',
+            requisitos_info TEXT DEFAULT '',
+            telefono TEXT DEFAULT '',
             creado_en TIMESTAMP DEFAULT CURRENT_TIMESTAMP
         )
     ''')
@@ -173,7 +264,10 @@ def init_db():
         )
     ''')
 
-    count = cursor.execute('SELECT COUNT(*) FROM deportivos').fetchone()[0]
+    cursor.execute('SELECT COUNT(*) AS total FROM deportivos')
+    fila_count = cursor.fetchone()
+    count = fila_count['total'] if isinstance(fila_count, dict) else fila_count[0]
+
     if count == 0:
         foto_inicial = "https://lh3.googleusercontent.com/gps-cs-s/ANWiy9S1NEF6UE9cgardN8A8aWvj40rmwJ3kTfHfPT8L4gi1HxFLSFAMFea19mdRgGoH_1YzvStX9qY4VRZ4nsX_eJioWfHLF6NLK7_1pqWL_qTdju4YazIAKm2P6poDOiV8uFB_NhWB=w243-h174-n-k-no-nu"
         cursor.execute('''
@@ -281,6 +375,7 @@ def beneficios():
 def pagina_comunidad():
     return render_template('comunidad.html')
 
+
 @app.route('/rutina.html')
 def pagina_rutina():
     return render_template('rutina.html')
@@ -361,7 +456,7 @@ def api_sesion():
         'nombre': current_user.nombre,
         'email': current_user.email,
         'foto_perfil': current_user.foto_perfil,
-        'creado_en': current_user.creado_en,
+        'creado_en': str(current_user.creado_en) if current_user.creado_en else '',
         'rol': rol,
         'es_admin': rol == 'admin'
     })
@@ -441,7 +536,7 @@ def listar_deportivos():
                 'foto_perfil': op['usuario_foto'] or AVATAR_DEFAULT,
                 'calificacion': op['calificacion'],
                 'comentario': op['comentario'],
-                'creado_en': op['creado_en']
+                'creado_en': str(op['creado_en']) if op['creado_en'] else ''
             })
 
         servicios_list = [s.strip() for s in row['servicios'].split(',') if s.strip()]
@@ -570,7 +665,7 @@ def listar_eventos():
     for row in rows:
         expirado = False
         try:
-            fecha_dt = datetime.fromisoformat(row['fecha_evento'])
+            fecha_dt = datetime.fromisoformat(str(row['fecha_evento']))
             if fecha_dt < ahora:
                 expirado = True
         except Exception:
@@ -581,7 +676,7 @@ def listar_eventos():
             'titulo': row['titulo'],
             'tipo': row['tipo'],
             'lugar': row['lugar'],
-            'fecha_evento': row['fecha_evento'],
+            'fecha_evento': str(row['fecha_evento']),
             'recompensa': row['recompensa'] or '',
             'descripcion': row['descripcion'],
             'foto': row['foto_url'] or '',
@@ -616,6 +711,7 @@ def eliminar_deportivo(deportivo_id):
     conn.close()
 
     return jsonify({'mensaje': 'Deportivo eliminado correctamente.'})
+
 
 @app.route('/api/deportivos/<int:deportivo_id>', methods=['PUT', 'POST'])
 @login_required
@@ -726,7 +822,7 @@ def admin_ver_usuarios():
             'email': f['email'],
             'foto_perfil': f['foto_perfil'] or AVATAR_DEFAULT,
             'rol': f['rol'] or 'usuario',
-            'creado_en': f['creado_en']
+            'creado_en': str(f['creado_en']) if f['creado_en'] else ''
         }
         for f in filas
     ]
@@ -789,20 +885,25 @@ def obtener_rutina():
         (current_user.id,)
     ).fetchall()
 
-    horas_row = conn.execute('''
-        SELECT COALESCE(SUM(duracion_horas), 0) AS total
+    sesiones_cumplidas = conn.execute('''
+        SELECT duracion_horas, fecha_registro
         FROM rutina_sesiones
-        WHERE usuario_id = ?
-          AND estado = 'cumplido'
-          AND strftime('%Y-%m', fecha_registro) = strftime('%Y-%m', 'now')
-    ''', (current_user.id,)).fetchone()
+        WHERE usuario_id = ? AND estado = 'cumplido'
+    ''', (current_user.id,)).fetchall()
     conn.close()
+
+    mes_actual = datetime.now().strftime('%Y-%m')
+    horas_mes = 0.0
+    for s in sesiones_cumplidas:
+        fecha_str = str(s['fecha_registro'] or '')
+        if fecha_str.startswith(mes_actual):
+            horas_mes += float(s['duracion_horas'] or 0)
 
     return jsonify({
         'autenticado': True,
         'config': dict(config) if config else None,
         'sesiones': [dict(s) for s in sesiones],
-        'horas_mes': round(horas_row['total'], 1)
+        'horas_mes': round(horas_mes, 1)
     })
 
 
@@ -934,6 +1035,8 @@ def actualizar_estado_sesion(sesion_id):
     conn.close()
     return jsonify({'mensaje': 'Avance actualizado.', 'sugerencia': sugerencia})
 
+
+init_db()
+
 if __name__ == '__main__':
-    init_db()
     app.run(debug=True)
